@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compactArchive {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    diskSizeBytes: {
-      displayName: 'DiskSizeBytes';
+    diskUsageBytes: {
+      displayName: 'DiskUsageBytes';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -47,29 +53,41 @@ export namespace compactArchive {
       nullable: false;
       type: 'string';
     };
-    isCompacting: {
-      displayName: 'IsCompacting';
+    isCompacted: {
+      displayName: 'IsCompacted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastCompactedAt: {
-      displayName: 'LastCompactedAt';
+    lastCompaction: {
+      displayName: 'LastCompaction';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    snapshotCount: {
-      displayName: 'SnapshotCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    storeId: {
-      displayName: 'StoreId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    storeLabel: {
+      displayName: 'StoreLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    totalSegments: {
+      displayName: 'TotalSegments';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,14 @@ export namespace compactArchive {
   };
 
   /**
-   * Trigger a compaction cycle on the archive store to reclaim disk space and consolidate snapshots.
+   * Run compaction on the archive store, merging finalized prefix segments and updating disk usage.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly diskSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly diskUsageBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +121,17 @@ export namespace compactArchive {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompacting?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCompacted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastCompactedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastCompaction?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly snapshotCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storeId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly storeLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly totalSegments: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace compactArchive {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a compaction cycle on the archive store to reclaim disk space and consolidate snapshots.
+     * Run compaction on the archive store, merging finalized prefix segments and updating disk usage.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compactArchive.Params,
@@ -132,29 +156,32 @@ export namespace compactArchive {
 }
 
 /**
- * Trigger a compaction cycle on the archive store to reclaim disk space and consolidate snapshots.
+ * Run compaction on the archive store, merging finalized prefix segments and updating disk usage.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} diskSizeBytes
+ * @param {ActionParam.PrimitiveType<"integer">} diskUsageBytes
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompacting]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastCompactedAt]
- * @param {ActionParam.PrimitiveType<"integer">} snapshotCount
- * @param {ActionParam.PrimitiveType<"string">} storeId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCompacted]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastCompaction]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} storeLabel
+ * @param {ActionParam.PrimitiveType<"integer">} totalSegments
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compactArchive extends ActionDefinition<compactArchive.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compactArchive';
-    description: 'Trigger a compaction cycle on the archive store to reclaim disk space and consolidate snapshots.';
+    description: 'Run compaction on the archive store, merging finalized prefix segments and updating disk usage.';
     displayName: 'Compact Archive';
     modifiedEntities: {
       ArchiveStore: {

@@ -17,24 +17,33 @@ import type {
 
 export namespace ArchiveStore {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'diskSizeBytes'
+    | 'diskUsageBytes'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompacting'
-    | 'lastCompactedAt'
-    | 'snapshotCount'
-    | 'storeId'
+    | 'isCompacted'
+    | 'lastCompaction'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'storeLabel'
+    | 'totalSegments'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly witnessNode: $SingleLinkAccessor<WitnessNode>;
+    readonly witnessNodes: WitnessNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +53,9 @@ export namespace ArchiveStore {
     /**
      *   property status: active
      *
-     *   display name: 'DiskSizeBytes'
+     *   display name: 'DiskUsageBytes'
      */
-    readonly diskSizeBytes: $PropType['integer'] | undefined;
+    readonly diskUsageBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +83,39 @@ export namespace ArchiveStore {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompacting'
+     *   display name: 'IsCompacted'
      */
-    readonly isCompacting: $PropType['boolean'] | undefined;
+    readonly isCompacted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCompactedAt'
+     *   display name: 'LastCompaction'
      */
-    readonly lastCompactedAt: $PropType['timestamp'] | undefined;
+    readonly lastCompaction: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly snapshotCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StoreId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly storeId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StoreLabel'
+     */
+    readonly storeLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalSegments'
+     */
+    readonly totalSegments: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ArchiveStore extends $ObjectTypeDefinition {
     strictProps: ArchiveStore.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ArchiveStore';
-    description: 'A bounded on-disk snapshot maintained by a witness node, serving as the durable record of ref-plane state.';
+    description: 'A disk-backed archive managed by a witness node, storing finalized prefix segments and compacted state.';
     displayName: 'Archive Store';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface ArchiveStore extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      witnessNode: $ObjectMetadata.Link<WitnessNode, false>;
+      witnessNodes: $ObjectMetadata.Link<WitnessNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +194,9 @@ export interface ArchiveStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DiskSizeBytes'
+       *   display name: 'DiskUsageBytes'
        */
-      diskSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      diskUsageBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +224,39 @@ export interface ArchiveStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompacting'
+       *   display name: 'IsCompacted'
        */
-      isCompacting: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCompacted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCompactedAt'
+       *   display name: 'LastCompaction'
        */
-      lastCompactedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastCompaction: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotCount'
+       *   display name: 'OntologyVerificationState'
        */
-      snapshotCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StoreId'
+       *   display name: 'RepositoryAnchorId'
        */
-      storeId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StoreLabel'
+       */
+      storeLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalSegments'
+       */
+      totalSegments: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

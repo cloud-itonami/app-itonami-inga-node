@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-inga-node under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,116 +128,25 @@ export const objWitnessNode = defineObject({
   apiName: "WitnessNode",
   displayName: "Witness Node",
   pluralDisplayName: "Witness Nodes",
-  description: "A long-lived process that acts as a single-writer witness for the inga ref plane, owning one socket to every peer and one disk.",
+  description: "A long-lived process that executes inga decisions: one writer, one socket, one disk. No lease, no fencing epoch.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    nodeId: str(),
-    port: int(),
-    startedAt: ts(),
-    isLive: bool(),
+    nodeLabel: str(),
+    listenPort: int(),
     identityKeyFingerprint: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRefSeam = defineObject({
-  apiName: "RefSeam",
-  displayName: "Ref Seam",
-  pluralDisplayName: "Ref Seams",
-  description: "A boundary in the ref plane where a witness node connects to a peer, carrying serialised state transitions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    seamId: str(),
-    peerNodeId: str(),
-    protocolVersion: str(),
-    lastSyncedAt: ts(),
-    isEstablished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objArchiveStore = defineObject({
-  apiName: "ArchiveStore",
-  displayName: "Archive Store",
-  pluralDisplayName: "Archive Stores",
-  description: "A bounded on-disk snapshot maintained by a witness node, serving as the durable record of ref-plane state.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    storeId: str(),
-    diskSizeBytes: int(),
-    snapshotCount: int(),
-    lastCompactedAt: ts(),
-    isCompacting: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objProofArtifact = defineObject({
-  apiName: "ProofArtifact",
-  displayName: "Proof Artifact",
-  pluralDisplayName: "Proof Artifacts",
-  description: "A cryptographic proof produced by a witness node to attest to the validity of a ref-plane transition or archive sync.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    proofId: str(),
-    proofType: str(),
-    signedAt: ts(),
-    isVerified: bool(),
-    signatureLength: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCorsPolicy = defineObject({
-  apiName: "CorsPolicy",
-  displayName: "CORS Policy",
-  pluralDisplayName: "CORS Policys",
-  description: "A cross-origin resource sharing policy governing which peer origins may connect to a witness node's socket.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    policyId: str(),
-    allowedOrigins: str(),
-    maxHeaderSize: int(),
-    isEnforced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isOnline: bool(),
+    lastHeartbeat: ts(),
+    uptimeSeconds: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,74 +156,192 @@ export const objFleetProfile = defineObject({
   apiName: "FleetProfile",
   displayName: "Fleet Profile",
   pluralDisplayName: "Fleet Profiles",
-  description: "A deployment profile describing a group of witness nodes managed together, including their port allocations and identity key rotation schedules.",
+  description: "A named configuration profile governing a set of witness nodes, including key rotation cadence and CORS posture.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    profileId: str(),
-    nodeCount: int(),
-    basePort: int(),
+    profileName: str(),
     keyRotationIntervalDays: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    maxPeersPerNode: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWitnessNodeMaintainsSeam = defineLink({
-  apiName: "witnessNodeMaintainsSeam",
+export const objRefSeam = defineObject({
+  apiName: "RefSeam",
+  displayName: "Ref Seam",
+  pluralDisplayName: "Ref Seams",
+  description: "A connection seam between two witness nodes in the ref plane, carrying serialized state transitions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    seamLabel: str(),
+    sourceNodeId: str(),
+    targetNodeId: str(),
+    isEstablished: bool(),
+    lastSyncTimestamp: ts(),
+    bytesTransferred: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objProofArtifact = defineObject({
+  apiName: "ProofArtifact",
+  displayName: "Proof Artifact",
+  pluralDisplayName: "Proof Artifacts",
+  description: "A cryptographic proof produced by a witness node, binding a state transition to an identity key.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    proofDigest: str(),
+    signingKeyId: str(),
+    signedAt: ts(),
+    isValid: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objArchiveStore = defineObject({
+  apiName: "ArchiveStore",
+  displayName: "Archive Store",
+  pluralDisplayName: "Archive Stores",
+  description: "A disk-backed archive managed by a witness node, storing finalized prefix segments and compacted state.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    storeLabel: str(),
+    totalSegments: int(),
+    diskUsageBytes: int(),
+    isCompacted: bool(),
+    lastCompaction: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCorsPolicy = defineObject({
+  apiName: "CorsPolicy",
+  displayName: "CORS Policy",
+  pluralDisplayName: "CORS Policys",
+  description: "A cross-origin resource sharing policy governing which peer origins may connect to a witness node.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    policyLabel: str(),
+    allowedOrigins: str(),
+    allowCredentials: bool(),
+    maxAgeSeconds: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkWitnessNodeFleetProfile = defineLink({
+  apiName: "witnessNodeFleetProfile",
   one: {
     object: objWitnessNode,
     metadata: {
-      apiName: "seams",
-      displayName: "seams",
-      pluralDisplayName: "seams",
+      apiName: "fleetProfiles",
+      displayName: "fleetProfiles",
+      pluralDisplayName: "fleetProfiles",
       visibility: "NORMAL",
     },
   },
   toMany: {
+    object: objFleetProfile,
+    metadata: {
+      apiName: "witnessNodes",
+      displayName: "witnessNodes",
+      pluralDisplayName: "witnessNodes",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRefSeamWitnessNode = defineLink({
+  apiName: "refSeamWitnessNode",
+  one: {
     object: objRefSeam,
     metadata: {
-      apiName: "witnessNode",
-      displayName: "witnessNode",
-      pluralDisplayName: "witnessNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkWitnessNodeOwnsArchive = defineLink({
-  apiName: "witnessNodeOwnsArchive",
-  one: {
-    object: objWitnessNode,
-    metadata: {
-      apiName: "archiveStores",
-      displayName: "archiveStores",
-      pluralDisplayName: "archiveStores",
+      apiName: "witnessNodes",
+      displayName: "witnessNodes",
+      pluralDisplayName: "witnessNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objArchiveStore,
+    object: objWitnessNode,
     metadata: {
-      apiName: "witnessNode",
-      displayName: "witnessNode",
-      pluralDisplayName: "witnessNode",
+      apiName: "refSeams",
+      displayName: "refSeams",
+      pluralDisplayName: "refSeams",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWitnessNodeProducesProof = defineLink({
-  apiName: "witnessNodeProducesProof",
+export const linkProofArtifactWitnessNode = defineLink({
+  apiName: "proofArtifactWitnessNode",
   one: {
+    object: objProofArtifact,
+    metadata: {
+      apiName: "witnessNodes",
+      displayName: "witnessNodes",
+      pluralDisplayName: "witnessNodes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objWitnessNode,
     metadata: {
       apiName: "proofArtifacts",
@@ -279,21 +350,44 @@ export const linkWitnessNodeProducesProof = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objProofArtifact,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkArchiveStoreWitnessNode = defineLink({
+  apiName: "archiveStoreWitnessNode",
+  one: {
+    object: objArchiveStore,
     metadata: {
-      apiName: "witnessNode",
-      displayName: "witnessNode",
-      pluralDisplayName: "witnessNode",
+      apiName: "witnessNodes",
+      displayName: "witnessNodes",
+      pluralDisplayName: "witnessNodes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWitnessNode,
+    metadata: {
+      apiName: "archiveStores",
+      displayName: "archiveStores",
+      pluralDisplayName: "archiveStores",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWitnessNodeAppliesCors = defineLink({
-  apiName: "witnessNodeAppliesCors",
+export const linkCorsPolicyWitnessNode = defineLink({
+  apiName: "corsPolicyWitnessNode",
   one: {
+    object: objCorsPolicy,
+    metadata: {
+      apiName: "witnessNodes",
+      displayName: "witnessNodes",
+      pluralDisplayName: "witnessNodes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objWitnessNode,
     metadata: {
       apiName: "corsPolicies",
@@ -302,109 +396,66 @@ export const linkWitnessNodeAppliesCors = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objCorsPolicy,
-    metadata: {
-      apiName: "witnessNode",
-      displayName: "witnessNode",
-      pluralDisplayName: "witnessNode",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFleetProfileContainsNode = defineLink({
-  apiName: "fleetProfileContainsNode",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ingaNodeWitnessToRepositoryAnchor",
   one: {
-    object: objFleetProfile,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "nodes",
-      displayName: "nodes",
-      pluralDisplayName: "nodes",
+      apiName: "ingaNodeWitnessGovernedRecords",
+      displayName: "ingaNodeWitnessGovernedRecords",
+      pluralDisplayName: "ingaNodeWitnessGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWitnessNode,
     metadata: {
-      apiName: "fleetProfile",
-      displayName: "fleetProfile",
-      pluralDisplayName: "fleetProfile",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ingaNodeWitnessToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ingaNodeWitnessDomainItems",
+      displayName: "ingaNodeWitnessDomainItems",
+      pluralDisplayName: "ingaNodeWitnessDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWitnessNode,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionMintIdentityKey = defineCreateObjectAction({
   objectType: objWitnessNode,
   apiName: "mint-identity-key",
   displayName: "Mint Identity Key",
-  description: "Generate a new identity key pair for a witness node. Keys are generated locally and never distributed.",
+  description: "Generate a new identity key for a witness node and bind it to the node's fingerprint.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    nodeId: reqStr(),
-    port: reqInt(),
-    startedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEstablishSeam = defineCreateObjectAction({
-  objectType: objRefSeam,
-  apiName: "establish-seam",
-  displayName: "Establish Seam",
-  description: "Open a new seam to a peer witness node, performing handshake and protocol negotiation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    seamId: reqStr(),
-    peerNodeId: reqStr(),
-    protocolVersion: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompactArchive = defineCreateObjectAction({
-  objectType: objArchiveStore,
-  apiName: "compact-archive",
-  displayName: "Compact Archive",
-  description: "Trigger a compaction cycle on the archive store to reclaim disk space and consolidate snapshots.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    storeId: reqStr(),
-    diskSizeBytes: reqInt(),
-    snapshotCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSignProof = defineCreateObjectAction({
-  objectType: objProofArtifact,
-  apiName: "sign-proof",
-  displayName: "Sign Proof",
-  description: "Produce a cryptographic proof attesting to the validity of a ref-plane transition or archive sync event.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    proofId: reqStr(),
-    proofType: reqStr(),
-    signedAt: reqTs(),
+    nodeLabel: reqStr(),
+    listenPort: reqInt(),
+    identityKeyFingerprint: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +468,70 @@ export const actionRotateFleetKeys = defineCreateObjectAction({
   objectType: objFleetProfile,
   apiName: "rotate-fleet-keys",
   displayName: "Rotate Fleet Keys",
-  description: "Initiate an identity key rotation across all witness nodes in the fleet according to the configured interval.",
+  description: "Trigger a key rotation cycle across all witness nodes associated with this fleet profile.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    profileId: reqStr(),
-    nodeCount: reqInt(),
-    basePort: reqInt(),
+    profileName: reqStr(),
+    keyRotationIntervalDays: reqInt(),
+    maxPeersPerNode: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEstablishSeam = defineCreateObjectAction({
+  objectType: objRefSeam,
+  apiName: "establish-seam",
+  displayName: "Establish Seam",
+  description: "Open and negotiate a new ref seam between two witness nodes, marking it as established.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    seamLabel: reqStr(),
+    sourceNodeId: reqStr(),
+    targetNodeId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSignProof = defineCreateObjectAction({
+  objectType: objProofArtifact,
+  apiName: "sign-proof",
+  displayName: "Sign Proof",
+  description: "Sign a proof artifact using the witness node's identity key and record the signing timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    proofDigest: reqStr(),
+    signingKeyId: reqStr(),
+    signedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompactArchive = defineCreateObjectAction({
+  objectType: objArchiveStore,
+  apiName: "compact-archive",
+  displayName: "Compact Archive",
+  description: "Run compaction on the archive store, merging finalized prefix segments and updating disk usage.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    storeLabel: reqStr(),
+    totalSegments: reqInt(),
+    diskUsageBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

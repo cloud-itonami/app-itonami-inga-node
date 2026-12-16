@@ -17,24 +17,40 @@ import type {
 
 export namespace RefSeam {
   export type PropertyKeys =
+    | 'bytesTransferred'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isEstablished'
-    | 'lastSyncedAt'
-    | 'peerNodeId'
-    | 'protocolVersion'
-    | 'seamId'
+    | 'lastSyncTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'seamLabel'
+    | 'sourceNodeId'
+    | 'targetNodeId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly witnessNode: $SingleLinkAccessor<WitnessNode>;
+    readonly witnessNodes: WitnessNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BytesTransferred'
+     */
+    readonly bytesTransferred: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +90,39 @@ export namespace RefSeam {
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'LastSyncTimestamp'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly lastSyncTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeerNodeId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly peerNodeId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProtocolVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly protocolVersion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeamId'
+     *   display name: 'SeamLabel'
      */
-    readonly seamId: $PropType['string'] | undefined;
+    readonly seamLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceNodeId'
+     */
+    readonly sourceNodeId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetNodeId'
+     */
+    readonly targetNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface RefSeam extends $ObjectTypeDefinition {
     strictProps: RefSeam.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RefSeam';
-    description: 'A boundary in the ref plane where a witness node connects to a peer, carrying serialised state transitions.';
+    description: 'A connection seam between two witness nodes in the ref plane, carrying serialized state transitions.';
     displayName: 'Ref Seam';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface RefSeam extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      witnessNode: $ObjectMetadata.Link<WitnessNode, false>;
+      witnessNodes: $ObjectMetadata.Link<WitnessNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BytesTransferred'
+       */
+      bytesTransferred: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +237,39 @@ export interface RefSeam extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'LastSyncTimestamp'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastSyncTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeerNodeId'
+       *   display name: 'OntologyVerificationState'
        */
-      peerNodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProtocolVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      protocolVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeamId'
+       *   display name: 'SeamLabel'
        */
-      seamId: $PropertyDef<'string', 'nullable', 'single'>;
+      seamLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceNodeId'
+       */
+      sourceNodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetNodeId'
+       */
+      targetNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace establishSeam {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    bytesTransferred: {
+      displayName: 'BytesTransferred';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,26 +59,38 @@ export namespace establishSeam {
       nullable: true;
       type: 'boolean';
     };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
+    lastSyncTimestamp: {
+      displayName: 'LastSyncTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    peerNodeId: {
-      displayName: 'PeerNodeId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    seamLabel: {
+      displayName: 'SeamLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    protocolVersion: {
-      displayName: 'ProtocolVersion';
+    sourceNodeId: {
+      displayName: 'SourceNodeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    seamId: {
-      displayName: 'SeamId';
+    targetNodeId: {
+      displayName: 'TargetNodeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +110,13 @@ export namespace establishSeam {
   };
 
   /**
-   * Open a new seam to a peer witness node, performing handshake and protocol negotiation.
+   * Open and negotiate a new ref seam between two witness nodes, marking it as established.
    */
   export interface Params {
+    readonly bytesTransferred?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,13 +129,17 @@ export namespace establishSeam {
 
     readonly isEstablished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastSyncTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly peerNodeId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly protocolVersion: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly seamId: ActionParam.PrimitiveType<'string'>;
+    readonly seamLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly sourceNodeId: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace establishSeam {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Open a new seam to a peer witness node, performing handshake and protocol negotiation.
+     * Open and negotiate a new ref seam between two witness nodes, marking it as established.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: establishSeam.Params,
@@ -132,29 +164,33 @@ export namespace establishSeam {
 }
 
 /**
- * Open a new seam to a peer witness node, performing handshake and protocol negotiation.
+ * Open and negotiate a new ref seam between two witness nodes, marking it as established.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} [bytesTransferred]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isEstablished]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
- * @param {ActionParam.PrimitiveType<"string">} peerNodeId
- * @param {ActionParam.PrimitiveType<"string">} protocolVersion
- * @param {ActionParam.PrimitiveType<"string">} seamId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} seamLabel
+ * @param {ActionParam.PrimitiveType<"string">} sourceNodeId
+ * @param {ActionParam.PrimitiveType<"string">} targetNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface establishSeam extends ActionDefinition<establishSeam.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'establishSeam';
-    description: 'Open a new seam to a peer witness node, performing handshake and protocol negotiation.';
+    description: 'Open and negotiate a new ref seam between two witness nodes, marking it as established.';
     displayName: 'Establish Seam';
     modifiedEntities: {
       RefSeam: {

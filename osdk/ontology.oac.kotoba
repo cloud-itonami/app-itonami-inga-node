@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.inganodepeermechanism.ontology
+(ontology cloud.itonami.inganodewitness.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-inga-node")
-  (:iri-base "https://itonami.cloud/ns/inga-node-peer-mechanism#")
+  (:iri-base "https://itonami.cloud/ns/inga-node-witness#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :inga-node-peer-mechanism/WitnessNode
+  (class :inga-node-witness/WitnessNode
     (:extends [:kotoba/Resource])
-    (:implements [:inga-node-peer-mechanism/DomainGovernedArtifact])
-    (:primary-key :inga-node-peer-mechanism/entityId)
-    (:required [:inga-node-peer-mechanism/entityId :inga-node-peer-mechanism/nodeId :inga-node-peer-mechanism/port :inga-node-peer-mechanism/startedAt :inga-node-peer-mechanism/isLive :inga-node-peer-mechanism/identityKeyFingerprint])
-    (:invariant "A WitnessProcess must be exactly one long-lived process with one writer, one socket, and one disk; no lease or fencing epoch is permitted.")
-    (:meaning "Single-writer execution layer that runs inga decisions without casting votes or ordering blocks."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :inga-node-witness/entityId)
+    (:required [:inga-node-witness/entityId :inga-node-witness/nodeLabel :inga-node-witness/listenPort :inga-node-witness/identityKeyFingerprint :inga-node-witness/isOnline :inga-node-witness/lastHeartbeat :inga-node-witness/uptimeSeconds])
+    (:invariant "A WitnessNode must have exactly one active identity key at any point in time; key rotation must complete before the next heartbeat.")
+    (:meaning "governs the lifecycle of a witness node process from mint to retirement"))
 
-  (class :inga-node-peer-mechanism/RefSeam
+  (class :inga-node-witness/FleetProfile
     (:extends [:kotoba/Resource])
-    (:implements [:inga-node-peer-mechanism/DomainGovernedArtifact])
-    (:primary-key :inga-node-peer-mechanism/entityId)
-    (:required [:inga-node-peer-mechanism/entityId :inga-node-peer-mechanism/seamId :inga-node-peer-mechanism/peerNodeId :inga-node-peer-mechanism/protocolVersion :inga-node-peer-mechanism/lastSyncedAt :inga-node-peer-mechanism/isEstablished])
-    (:invariant "A RefPlaneSeam must be established over a single TCP socket with negotiated protocol version; no second dependency or second opinion may gro")
-    (:meaning "Boundary connecting a witness to a peer in the ref plane, carrying serialised state transitions."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :inga-node-witness/entityId)
+    (:required [:inga-node-witness/entityId :inga-node-witness/profileName :inga-node-witness/keyRotationIntervalDays :inga-node-witness/maxPeersPerNode])
+    (:invariant "A RefSeam cannot transition to isEstablished=true unless both source and target WitnessNodes are isOnline=true.")
+    (:meaning "ensures ref seams are established atomically between witness nodes"))
 
-  (class :inga-node-peer-mechanism/ArchiveStore
+  (class :inga-node-witness/RefSeam
     (:extends [:kotoba/Resource])
-    (:implements [:inga-node-peer-mechanism/DomainGovernedArtifact])
-    (:primary-key :inga-node-peer-mechanism/entityId)
-    (:required [:inga-node-peer-mechanism/entityId :inga-node-peer-mechanism/storeId :inga-node-peer-mechanism/diskSizeBytes :inga-node-peer-mechanism/snapshotCount :inga-node-peer-mechanism/lastCompactedAt :inga-node-peer-mechanism/isCompacting])
-    (:invariant "An ArchiveSnapshot must be bounded in size and self-contained; removing it must not halt the ref plane, distinguishing it from a premise-bea")
-    (:meaning "Bounded on-disk record replacing the Durable Object pattern, providing identity and serialiser without external premises."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :inga-node-witness/entityId)
+    (:required [:inga-node-witness/entityId :inga-node-witness/seamLabel :inga-node-witness/sourceNodeId :inga-node-witness/targetNodeId :inga-node-witness/isEstablished :inga-node-witness/lastSyncTimestamp :inga-node-witness/bytesTransferred])
+    (:invariant "A ProofArtifact's isValid must remain false until the signingKeyId matches the WitnessNode's current identityKeyFingerprint.")
+    (:meaning "guarantees that every ProofArtifact is cryptographically bound to its signing key"))
 
-  (class :inga-node-peer-mechanism/ProofArtifact
+  (class :inga-node-witness/ProofArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:inga-node-peer-mechanism/DomainGovernedArtifact])
-    (:primary-key :inga-node-peer-mechanism/entityId)
-    (:required [:inga-node-peer-mechanism/entityId :inga-node-peer-mechanism/proofId :inga-node-peer-mechanism/proofType :inga-node-peer-mechanism/signedAt :inga-node-peer-mechanism/isVerified :inga-node-peer-mechanism/signatureLength])
-    (:invariant "An IdentityKeyPair must be generated locally at the witness node and never distributed; no external authority may mint or revoke it.")
-    (:meaning "Cryptographically generated key pair that authenticates a witness node to its peers."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :inga-node-witness/entityId)
+    (:required [:inga-node-witness/entityId :inga-node-witness/proofDigest :inga-node-witness/signingKeyId :inga-node-witness/signedAt :inga-node-witness/isValid])
+    (:invariant "An ArchiveStore cannot be marked isCompacted=true unless totalSegments exceeds the compaction threshold defined by its parent FleetProfile.")
+    (:meaning "manages the compaction lifecycle of archive stores"))
 
-  (class :inga-node-peer-mechanism/CorsPolicy
+  (class :inga-node-witness/ArchiveStore
     (:extends [:kotoba/Resource])
-    (:implements [:inga-node-peer-mechanism/DomainGovernedArtifact])
-    (:primary-key :inga-node-peer-mechanism/entityId)
-    (:required [:inga-node-peer-mechanism/entityId :inga-node-peer-mechanism/policyId :inga-node-peer-mechanism/allowedOrigins :inga-node-peer-mechanism/maxHeaderSize :inga-node-peer-mechanism/isEnforced])
-    (:invariant "A MechanismLayer must not cast a vote, order a block, or pick a leader; it grows a second dependency only when growing a second opinion, whi")
-    (:meaning "The inga-node layer that executes decisions made by inga, enforcing the separation of decision from execution."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :inga-node-witness/entityId)
+    (:required [:inga-node-witness/entityId :inga-node-witness/storeLabel :inga-node-witness/totalSegments :inga-node-witness/diskUsageBytes :inga-node-witness/isCompacted :inga-node-witness/lastCompaction])
+    (:invariant "A CorsPolicy's allowCredentials must be false whenever egressPermitted on the parent FleetProfile is false.")
+    (:meaning "enforces cross-origin access control at the witness node boundary"))
 
-  (class :inga-node-peer-mechanism/FleetProfile
+  (class :inga-node-witness/CorsPolicy
     (:extends [:kotoba/Resource])
-    (:implements [:inga-node-peer-mechanism/DomainGovernedArtifact])
-    (:primary-key :inga-node-peer-mechanism/entityId)
-    (:required [:inga-node-peer-mechanism/entityId :inga-node-peer-mechanism/profileId :inga-node-peer-mechanism/nodeCount :inga-node-peer-mechanism/basePort :inga-node-peer-mechanism/keyRotationIntervalDays])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :inga-node-witness/entityId)
+    (:required [:inga-node-witness/entityId :inga-node-witness/policyLabel :inga-node-witness/allowedOrigins :inga-node-witness/allowCredentials :inga-node-witness/maxAgeSeconds])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A deployment profile describing a group of witness nodes managed together, including their port allocations and identity key rotation schedules."))
+    (:meaning "A cross-origin resource sharing policy governing which peer origins may connect to a witness node."))
 
-  (relation :inga-node-peer-mechanism/witnessNodeMaintainsSeam
-    (:from :inga-node-peer-mechanism/WitnessNode)
-    (:to :inga-node-peer-mechanism/RefSeam)
-    (:foreign-key :inga-node-peer-mechanism/entityId))
+  (relation :inga-node-witness/witnessNodeFleetProfile
+    (:from :inga-node-witness/WitnessNode)
+    (:to :inga-node-witness/FleetProfile)
+    (:foreign-key :inga-node-witness/entityId))
 
-  (relation :inga-node-peer-mechanism/witnessNodeOwnsArchive
-    (:from :inga-node-peer-mechanism/WitnessNode)
-    (:to :inga-node-peer-mechanism/ArchiveStore)
-    (:foreign-key :inga-node-peer-mechanism/entityId))
+  (relation :inga-node-witness/refSeamWitnessNode
+    (:from :inga-node-witness/RefSeam)
+    (:to :inga-node-witness/WitnessNode)
+    (:foreign-key :inga-node-witness/entityId))
 
-  (relation :inga-node-peer-mechanism/witnessNodeProducesProof
-    (:from :inga-node-peer-mechanism/WitnessNode)
-    (:to :inga-node-peer-mechanism/ProofArtifact)
-    (:foreign-key :inga-node-peer-mechanism/entityId))
+  (relation :inga-node-witness/proofArtifactWitnessNode
+    (:from :inga-node-witness/ProofArtifact)
+    (:to :inga-node-witness/WitnessNode)
+    (:foreign-key :inga-node-witness/entityId))
 
-  (relation :inga-node-peer-mechanism/witnessNodeAppliesCors
-    (:from :inga-node-peer-mechanism/WitnessNode)
-    (:to :inga-node-peer-mechanism/CorsPolicy)
-    (:foreign-key :inga-node-peer-mechanism/entityId))
+  (relation :inga-node-witness/archiveStoreWitnessNode
+    (:from :inga-node-witness/ArchiveStore)
+    (:to :inga-node-witness/WitnessNode)
+    (:foreign-key :inga-node-witness/entityId))
 
-  (relation :inga-node-peer-mechanism/fleetProfileContainsNode
-    (:from :inga-node-peer-mechanism/FleetProfile)
-    (:to :inga-node-peer-mechanism/WitnessNode)
-    (:foreign-key :inga-node-peer-mechanism/entityId))
+  (relation :inga-node-witness/corsPolicyWitnessNode
+    (:from :inga-node-witness/CorsPolicy)
+    (:to :inga-node-witness/WitnessNode)
+    (:foreign-key :inga-node-witness/entityId))
 
-  (action :inga-node-peer-mechanism/mint-identity-key
-    (:target :inga-node-peer-mechanism/WitnessNode)
+  (cross-relation :inga-node-witness/ingaNodeWitnessToRepositoryAnchor
+    (:from :inga-node-witness/WitnessNode)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :inga-node-witness/repositoryAnchorId))
+
+  (cross-relation :inga-node-witness/ingaNodeWitnessToCanonicalParent
+    (:from :inga-node-witness/WitnessNode)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :inga-node-witness/canonicalTargetId))
+
+  (action :inga-node-witness/mint-identity-key
+    (:target :inga-node-witness/WitnessNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Generate a new identity key pair for a witness node. Keys are generated locally and never distributed."))
+    (:meaning "Generate a new identity key for a witness node and bind it to the node's fingerprint."))
 
-  (action :inga-node-peer-mechanism/establish-seam
-    (:target :inga-node-peer-mechanism/RefSeam)
+  (action :inga-node-witness/rotate-fleet-keys
+    (:target :inga-node-witness/FleetProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Open a new seam to a peer witness node, performing handshake and protocol negotiation."))
+    (:meaning "Trigger a key rotation cycle across all witness nodes associated with this fleet profile."))
 
-  (action :inga-node-peer-mechanism/compact-archive
-    (:target :inga-node-peer-mechanism/ArchiveStore)
+  (action :inga-node-witness/establish-seam
+    (:target :inga-node-witness/RefSeam)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger a compaction cycle on the archive store to reclaim disk space and consolidate snapshots."))
+    (:meaning "Open and negotiate a new ref seam between two witness nodes, marking it as established."))
 
-  (action :inga-node-peer-mechanism/sign-proof
-    (:target :inga-node-peer-mechanism/ProofArtifact)
+  (action :inga-node-witness/sign-proof
+    (:target :inga-node-witness/ProofArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Produce a cryptographic proof attesting to the validity of a ref-plane transition or archive sync event."))
+    (:meaning "Sign a proof artifact using the witness node's identity key and record the signing timestamp."))
 
-  (action :inga-node-peer-mechanism/rotate-fleet-keys
-    (:target :inga-node-peer-mechanism/FleetProfile)
+  (action :inga-node-witness/compact-archive
+    (:target :inga-node-witness/ArchiveStore)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiate an identity key rotation across all witness nodes in the fleet according to the configured interval."))
+    (:meaning "Run compaction on the archive store, merging finalized prefix segments and updating disk usage."))
 
 )

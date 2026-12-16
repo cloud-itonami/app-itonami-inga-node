@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-inga-node
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.inganodewitness.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-inga-node")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 26087)
+    (:md/sha256 "580473db51061b0413a44b98ef23817cbc3a9c6ea224afd41b4d2eb89edb1b41"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "hermes/profiles/inga-node-maint/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 4070)
+    (:md/sha256 "52131a669a5c84d48d460010baeb5173224809d9b3269a4f4fa268b5ea2208b1"))
+
+)

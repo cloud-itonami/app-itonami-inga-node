@@ -17,24 +17,32 @@ import type {
 
 export namespace ProofArtifact {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'proofId'
-    | 'proofType'
-    | 'signatureLength'
+    | 'isValid'
+    | 'ontologyVerificationState'
+    | 'proofDigest'
+    | 'repositoryAnchorId'
     | 'signedAt'
+    | 'signingKeyId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly witnessNode: $SingleLinkAccessor<WitnessNode>;
+    readonly witnessNodes: WitnessNode.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +76,39 @@ export namespace ProofArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsValid'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isValid: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProofId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proofId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProofType'
+     *   display name: 'ProofDigest'
      */
-    readonly proofType: $PropType['string'] | undefined;
+    readonly proofDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignatureLength'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signatureLength: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SignedAt'
      */
     readonly signedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SigningKeyId'
+     */
+    readonly signingKeyId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface ProofArtifact extends $ObjectTypeDefinition {
     strictProps: ProofArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProofArtifact';
-    description: 'A cryptographic proof produced by a witness node to attest to the validity of a ref-plane transition or archive sync.';
+    description: 'A cryptographic proof produced by a witness node, binding a state transition to an identity key.';
     displayName: 'Proof Artifact';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface ProofArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      witnessNode: $ObjectMetadata.Link<WitnessNode, false>;
+      witnessNodes: $ObjectMetadata.Link<WitnessNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +211,39 @@ export interface ProofArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsValid'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProofId'
+       *   display name: 'OntologyVerificationState'
        */
-      proofId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProofType'
+       *   display name: 'ProofDigest'
        */
-      proofType: $PropertyDef<'string', 'nullable', 'single'>;
+      proofDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignatureLength'
+       *   display name: 'RepositoryAnchorId'
        */
-      signatureLength: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SignedAt'
        */
       signedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SigningKeyId'
+       */
+      signingKeyId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

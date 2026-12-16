@@ -17,29 +17,44 @@ import type {
 
 export namespace CorsPolicy {
   export type PropertyKeys =
+    | 'allowCredentials'
     | 'allowedOrigins'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'maxHeaderSize'
-    | 'policyId'
+    | 'maxAgeSeconds'
+    | 'ontologyVerificationState'
+    | 'policyLabel'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly witnessNode: $SingleLinkAccessor<WitnessNode>;
+    readonly witnessNodes: WitnessNode.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'AllowCredentials'
+     */
+    readonly allowCredentials: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'AllowedOrigins'
      */
     readonly allowedOrigins: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +88,27 @@ export namespace CorsPolicy {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'MaxAgeSeconds'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly maxAgeSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxHeaderSize'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxHeaderSize: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PolicyId'
+     *   display name: 'PolicyLabel'
      */
-    readonly policyId: $PropType['string'] | undefined;
+    readonly policyLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface CorsPolicy extends $ObjectTypeDefinition {
     strictProps: CorsPolicy.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CorsPolicy';
-    description: "A cross-origin resource sharing policy governing which peer origins may connect to a witness node's socket.";
+    description: 'A cross-origin resource sharing policy governing which peer origins may connect to a witness node.';
     displayName: 'CORS Policy';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface CorsPolicy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      witnessNode: $ObjectMetadata.Link<WitnessNode, false>;
+      witnessNodes: $ObjectMetadata.Link<WitnessNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,21 @@ export interface CorsPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AllowCredentials'
+       */
+      allowCredentials: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'AllowedOrigins'
        */
       allowedOrigins: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +223,27 @@ export interface CorsPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'MaxAgeSeconds'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      maxAgeSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxHeaderSize'
+       *   display name: 'OntologyVerificationState'
        */
-      maxHeaderSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PolicyId'
+       *   display name: 'PolicyLabel'
        */
-      policyId: $PropertyDef<'string', 'nullable', 'single'>;
+      policyLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
