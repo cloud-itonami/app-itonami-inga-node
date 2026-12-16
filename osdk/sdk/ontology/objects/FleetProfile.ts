@@ -17,29 +17,31 @@ import type {
 
 export namespace FleetProfile {
   export type PropertyKeys =
-    | 'basePort'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'keyRotationIntervalDays'
-    | 'nodeCount'
-    | 'profileId'
+    | 'maxPeersPerNode'
+    | 'ontologyVerificationState'
+    | 'profileName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly nodes: WitnessNode.ObjectSet;
+    readonly witnessNodes: $SingleLinkAccessor<WitnessNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BasePort'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly basePort: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +81,27 @@ export namespace FleetProfile {
     /**
      *   property status: active
      *
-     *   display name: 'NodeCount'
+     *   display name: 'MaxPeersPerNode'
      */
-    readonly nodeCount: $PropType['integer'] | undefined;
+    readonly maxPeersPerNode: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProfileId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly profileId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProfileName'
+     */
+    readonly profileName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface FleetProfile extends $ObjectTypeDefinition {
     strictProps: FleetProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FleetProfile';
-    description: 'A deployment profile describing a group of witness nodes managed together, including their port allocations and identity key rotation schedules.';
+    description: 'A named configuration profile governing a set of witness nodes, including key rotation cadence and CORS posture.';
     displayName: 'Fleet Profile';
     icon: {
       type: 'blueprint';
@@ -139,13 +153,13 @@ export interface FleetProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      nodes: $ObjectMetadata.Link<WitnessNode, true>;
+      witnessNodes: $ObjectMetadata.Link<WitnessNode, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +168,9 @@ export interface FleetProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BasePort'
+       *   display name: 'CanonicalTargetId'
        */
-      basePort: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +210,27 @@ export interface FleetProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NodeCount'
+       *   display name: 'MaxPeersPerNode'
        */
-      nodeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      maxPeersPerNode: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProfileId'
+       *   display name: 'OntologyVerificationState'
        */
-      profileId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProfileName'
+       */
+      profileName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

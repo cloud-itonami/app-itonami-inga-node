@@ -1,11 +1,13 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RefSeam } from './RefSeam.js';
-import type { ArchiveStore } from './ArchiveStore.js';
-import type { ProofArtifact } from './ProofArtifact.js';
-import type { CorsPolicy } from './CorsPolicy.js';
 import type { FleetProfile } from './FleetProfile.js';
+import type { RefSeam } from './RefSeam.js';
+import type { ProofArtifact } from './ProofArtifact.js';
+import type { ArchiveStore } from './ArchiveStore.js';
+import type { CorsPolicy } from './CorsPolicy.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,28 +23,40 @@ import type {
 
 export namespace WitnessNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'identityKeyFingerprint'
-    | 'isLive'
-    | 'nodeId'
-    | 'port'
-    | 'startedAt'
+    | 'isOnline'
+    | 'lastHeartbeat'
+    | 'listenPort'
+    | 'nodeLabel'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
+    | 'uptimeSeconds'
     | 'validationDigest';
 
   export interface Links {
-    readonly archiveStores: ArchiveStore.ObjectSet;
-    readonly corsPolicies: CorsPolicy.ObjectSet;
-    readonly fleetProfile: $SingleLinkAccessor<FleetProfile>;
-    readonly proofArtifacts: ProofArtifact.ObjectSet;
-    readonly seams: RefSeam.ObjectSet;
+    readonly archiveStores: $SingleLinkAccessor<ArchiveStore>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly corsPolicies: $SingleLinkAccessor<CorsPolicy>;
+    readonly fleetProfiles: FleetProfile.ObjectSet;
+    readonly proofArtifacts: $SingleLinkAccessor<ProofArtifact>;
+    readonly refSeams: $SingleLinkAccessor<RefSeam>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,33 +96,51 @@ export namespace WitnessNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsLive'
+     *   display name: 'IsOnline'
      */
-    readonly isLive: $PropType['boolean'] | undefined;
+    readonly isOnline: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeId'
+     *   display name: 'LastHeartbeat'
      */
-    readonly nodeId: $PropType['string'] | undefined;
+    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Port'
+     *   display name: 'ListenPort'
      */
-    readonly port: $PropType['integer'] | undefined;
+    readonly listenPort: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'NodeLabel'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly nodeLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UptimeSeconds'
+     */
+    readonly uptimeSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -145,7 +177,7 @@ export interface WitnessNode extends $ObjectTypeDefinition {
     strictProps: WitnessNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WitnessNode';
-    description: 'A long-lived process that acts as a single-writer witness for the inga ref plane, owning one socket to every peer and one disk.';
+    description: 'A long-lived process that executes inga decisions: one writer, one socket, one disk. No lease, no fencing epoch.';
     displayName: 'Witness Node';
     icon: {
       type: 'blueprint';
@@ -154,22 +186,30 @@ export interface WitnessNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      archiveStores: $ObjectMetadata.Link<ArchiveStore, true>;
-      corsPolicies: $ObjectMetadata.Link<CorsPolicy, true>;
-      fleetProfile: $ObjectMetadata.Link<FleetProfile, false>;
-      proofArtifacts: $ObjectMetadata.Link<ProofArtifact, true>;
-      seams: $ObjectMetadata.Link<RefSeam, true>;
+      archiveStores: $ObjectMetadata.Link<ArchiveStore, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      corsPolicies: $ObjectMetadata.Link<CorsPolicy, false>;
+      fleetProfiles: $ObjectMetadata.Link<FleetProfile, true>;
+      proofArtifacts: $ObjectMetadata.Link<ProofArtifact, false>;
+      refSeams: $ObjectMetadata.Link<RefSeam, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,33 +249,51 @@ export interface WitnessNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLive'
+       *   display name: 'IsOnline'
        */
-      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeId'
+       *   display name: 'LastHeartbeat'
        */
-      nodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Port'
+       *   display name: 'ListenPort'
        */
-      port: $PropertyDef<'integer', 'nullable', 'single'>;
+      listenPort: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'NodeLabel'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      nodeLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UptimeSeconds'
+       */
+      uptimeSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

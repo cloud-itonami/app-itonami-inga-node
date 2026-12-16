@@ -2,7 +2,7 @@
   "actionTypes": {
     "compact-archive": {
       "apiName": "compact-archive",
-      "description": "Trigger a compaction cycle on the archive store to reclaim disk space and consolidate snapshots.",
+      "description": "Run compaction on the archive store, merging finalized prefix segments and updating disk usage.",
       "displayName": "Compact Archive",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +29,12 @@
           "required": true,
           "typeClasses": []
         },
-        "diskSizeBytes": {
+        "diskUsageBytes": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "DiskSizeBytes",
+          "displayName": "DiskUsageBytes",
           "required": true,
           "typeClasses": []
         },
@@ -109,39 +118,57 @@
             }
           }
         },
-        "isCompacting": {
+        "isCompacted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsCompacting",
+          "displayName": "IsCompacted",
           "required": false,
           "typeClasses": []
         },
-        "lastCompactedAt": {
+        "lastCompaction": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastCompactedAt",
+          "displayName": "LastCompaction",
           "required": false,
           "typeClasses": []
         },
-        "snapshotCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "SnapshotCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "storeId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StoreId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "storeLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StoreLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "totalSegments": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalSegments",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "establish-seam": {
       "apiName": "establish-seam",
-      "description": "Open a new seam to a peer witness node, performing handshake and protocol negotiation.",
+      "description": "Open and negotiate a new ref seam between two witness nodes, marking it as established.",
       "displayName": "Establish Seam",
       "operations": [
         {
@@ -178,6 +205,24 @@
         }
       ],
       "parameters": {
+        "bytesTransferred": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BytesTransferred",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,39 +321,57 @@
           "required": false,
           "typeClasses": []
         },
-        "lastSyncedAt": {
+        "lastSyncTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastSyncedAt",
+          "displayName": "LastSyncTimestamp",
           "required": false,
           "typeClasses": []
         },
-        "peerNodeId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PeerNodeId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "seamLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SeamLabel",
           "required": true,
           "typeClasses": []
         },
-        "protocolVersion": {
+        "sourceNodeId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProtocolVersion",
+          "displayName": "SourceNodeId",
           "required": true,
           "typeClasses": []
         },
-        "seamId": {
+        "targetNodeId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SeamId",
+          "displayName": "TargetNodeId",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +399,7 @@
     },
     "mint-identity-key": {
       "apiName": "mint-identity-key",
-      "description": "Generate a new identity key pair for a witness node. Keys are generated locally and never distributed.",
+      "description": "Generate a new identity key for a witness node and bind it to the node's fingerprint.",
       "displayName": "Mint Identity Key",
       "operations": [
         {
@@ -345,6 +408,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -440,43 +512,61 @@
           },
           "description": "",
           "displayName": "IdentityKeyFingerprint",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "isLive": {
+        "isOnline": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsLive",
+          "displayName": "IsOnline",
           "required": false,
           "typeClasses": []
         },
-        "nodeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "NodeId",
-          "required": true,
-          "typeClasses": []
-        },
-        "port": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "Port",
-          "required": true,
-          "typeClasses": []
-        },
-        "startedAt": {
+        "lastHeartbeat": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "StartedAt",
+          "displayName": "LastHeartbeat",
+          "required": false,
+          "typeClasses": []
+        },
+        "listenPort": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ListenPort",
           "required": true,
+          "typeClasses": []
+        },
+        "nodeLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "NodeLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -485,6 +575,15 @@
           },
           "description": "",
           "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "uptimeSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "UptimeSeconds",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +602,7 @@
     },
     "rotate-fleet-keys": {
       "apiName": "rotate-fleet-keys",
-      "description": "Initiate an identity key rotation across all witness nodes in the fleet according to the configured interval.",
+      "description": "Trigger a key rotation cycle across all witness nodes associated with this fleet profile.",
       "displayName": "Rotate Fleet Keys",
       "operations": [
         {
@@ -512,13 +611,13 @@
         }
       ],
       "parameters": {
-        "basePort": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BasePort",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -616,25 +715,43 @@
           },
           "description": "",
           "displayName": "KeyRotationIntervalDays",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "nodeCount": {
+        "maxPeersPerNode": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "NodeCount",
+          "displayName": "MaxPeersPerNode",
           "required": true,
           "typeClasses": []
         },
-        "profileId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProfileId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "profileName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProfileName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -661,7 +778,7 @@
     },
     "sign-proof": {
       "apiName": "sign-proof",
-      "description": "Produce a cryptographic proof attesting to the validity of a ref-plane transition or archive sync event.",
+      "description": "Sign a proof artifact using the witness node's identity key and record the signing timestamp.",
       "displayName": "Sign Proof",
       "operations": [
         {
@@ -670,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -759,39 +885,39 @@
             }
           }
         },
-        "isVerified": {
+        "isValid": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "IsValid",
           "required": false,
           "typeClasses": []
         },
-        "proofId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProofId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "proofType": {
+        "proofDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProofType",
+          "displayName": "ProofDigest",
           "required": true,
           "typeClasses": []
         },
-        "signatureLength": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SignatureLength",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -801,6 +927,15 @@
           },
           "description": "",
           "displayName": "SignedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "signingKeyId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SigningKeyId",
           "required": true,
           "typeClasses": []
         },
@@ -829,117 +964,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-inga-node under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ArchiveStore": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,11 +1075,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "witnessNode",
-          "cardinality": "ONE",
-          "displayName": "witnessNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WitnessNode.witness-node-owns-archive.ArchiveStore",
+          "apiName": "witnessNodes",
+          "cardinality": "MANY",
+          "displayName": "witnessNodes",
+          "linkTypeRid": "ri.ArchiveStore.archive-store-witness-node.WitnessNode",
           "objectTypeApiName": "WitnessNode",
           "status": "ACTIVE"
         }
@@ -961,7 +1087,7 @@
         "aliases": [],
         "apiName": "ArchiveStore",
         "datasources": [],
-        "description": "A bounded on-disk snapshot maintained by a witness node, serving as the durable record of ref-plane state.",
+        "description": "A disk-backed archive managed by a witness node, storing finalized prefix segments and compacted state.",
         "displayName": "Archive Store",
         "icon": {
           "color": "#2D72D2",
@@ -971,6 +1097,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ArchiveStore.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -983,12 +1121,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "diskSizeBytes": {
+          "diskUsageBytes": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "DiskSizeBytes",
-            "rid": "ri.ArchiveStore.diskSizeBytes",
+            "displayName": "DiskUsageBytes",
+            "rid": "ri.ArchiveStore.diskUsageBytes",
             "status": {
               "type": "active"
             },
@@ -1043,48 +1181,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCompacting": {
+          "isCompacted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsCompacting",
-            "rid": "ri.ArchiveStore.isCompacting",
+            "displayName": "IsCompacted",
+            "rid": "ri.ArchiveStore.isCompacted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastCompactedAt": {
+          "lastCompaction": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastCompactedAt",
-            "rid": "ri.ArchiveStore.lastCompactedAt",
+            "displayName": "LastCompaction",
+            "rid": "ri.ArchiveStore.lastCompaction",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "SnapshotCount",
-            "rid": "ri.ArchiveStore.snapshotCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "storeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StoreId",
-            "rid": "ri.ArchiveStore.storeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ArchiveStore.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ArchiveStore.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StoreLabel",
+            "rid": "ri.ArchiveStore.storeLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalSegments": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalSegments",
+            "rid": "ri.ArchiveStore.totalSegments",
             "status": {
               "type": "active"
             },
@@ -1125,7 +1287,7 @@
     "CorsPolicy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1134,11 +1296,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "witnessNode",
-          "cardinality": "ONE",
-          "displayName": "witnessNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WitnessNode.witness-node-applies-cors.CorsPolicy",
+          "apiName": "witnessNodes",
+          "cardinality": "MANY",
+          "displayName": "witnessNodes",
+          "linkTypeRid": "ri.CorsPolicy.cors-policy-witness-node.WitnessNode",
           "objectTypeApiName": "WitnessNode",
           "status": "ACTIVE"
         }
@@ -1147,7 +1308,7 @@
         "aliases": [],
         "apiName": "CorsPolicy",
         "datasources": [],
-        "description": "A cross-origin resource sharing policy governing which peer origins may connect to a witness node's socket.",
+        "description": "A cross-origin resource sharing policy governing which peer origins may connect to a witness node.",
         "displayName": "CORS Policy",
         "icon": {
           "color": "#2D72D2",
@@ -1157,12 +1318,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "allowCredentials": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AllowCredentials",
+            "rid": "ri.CorsPolicy.allowCredentials",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "allowedOrigins": {
             "dataType": {
               "type": "string"
             },
             "displayName": "AllowedOrigins",
             "rid": "ri.CorsPolicy.allowedOrigins",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CorsPolicy.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1229,36 +1414,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnforced": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsEnforced",
-            "rid": "ri.CorsPolicy.isEnforced",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "maxHeaderSize": {
+          "maxAgeSeconds": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "MaxHeaderSize",
-            "rid": "ri.CorsPolicy.maxHeaderSize",
+            "displayName": "MaxAgeSeconds",
+            "rid": "ri.CorsPolicy.maxAgeSeconds",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "policyId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PolicyId",
-            "rid": "ri.CorsPolicy.policyId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CorsPolicy.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "policyLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PolicyLabel",
+            "rid": "ri.CorsPolicy.policyLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CorsPolicy.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1299,7 +1496,7 @@
     "FleetProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1308,10 +1505,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "nodes",
-          "cardinality": "MANY",
-          "displayName": "nodes",
-          "linkTypeRid": "ri.FleetProfile.fleet-profile-contains-node.WitnessNode",
+          "apiName": "witnessNodes",
+          "cardinality": "ONE",
+          "displayName": "witnessNodes",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WitnessNode.witness-node-fleet-profile.FleetProfile",
           "objectTypeApiName": "WitnessNode",
           "status": "ACTIVE"
         }
@@ -1320,7 +1518,7 @@
         "aliases": [],
         "apiName": "FleetProfile",
         "datasources": [],
-        "description": "A deployment profile describing a group of witness nodes managed together, including their port allocations and identity key rotation schedules.",
+        "description": "A named configuration profile governing a set of witness nodes, including key rotation cadence and CORS posture.",
         "displayName": "Fleet Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1330,12 +1528,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "basePort": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BasePort",
-            "rid": "ri.FleetProfile.basePort",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FleetProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1414,24 +1612,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeCount": {
+          "maxPeersPerNode": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "NodeCount",
-            "rid": "ri.FleetProfile.nodeCount",
+            "displayName": "MaxPeersPerNode",
+            "rid": "ri.FleetProfile.maxPeersPerNode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "profileId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProfileId",
-            "rid": "ri.FleetProfile.profileId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FleetProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "profileName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProfileName",
+            "rid": "ri.FleetProfile.profileName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FleetProfile.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1472,7 +1694,7 @@
     "ProofArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1481,11 +1703,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "witnessNode",
-          "cardinality": "ONE",
-          "displayName": "witnessNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WitnessNode.witness-node-produces-proof.ProofArtifact",
+          "apiName": "witnessNodes",
+          "cardinality": "MANY",
+          "displayName": "witnessNodes",
+          "linkTypeRid": "ri.ProofArtifact.proof-artifact-witness-node.WitnessNode",
           "objectTypeApiName": "WitnessNode",
           "status": "ACTIVE"
         }
@@ -1494,7 +1715,7 @@
         "aliases": [],
         "apiName": "ProofArtifact",
         "datasources": [],
-        "description": "A cryptographic proof produced by a witness node to attest to the validity of a ref-plane transition or archive sync.",
+        "description": "A cryptographic proof produced by a witness node, binding a state transition to an identity key.",
         "displayName": "Proof Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1504,6 +1725,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProofArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1564,48 +1797,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isValid": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.ProofArtifact.isVerified",
+            "displayName": "IsValid",
+            "rid": "ri.ProofArtifact.isValid",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proofId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProofId",
-            "rid": "ri.ProofArtifact.proofId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProofArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proofType": {
+          "proofDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProofType",
-            "rid": "ri.ProofArtifact.proofType",
+            "displayName": "ProofDigest",
+            "rid": "ri.ProofArtifact.proofDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signatureLength": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SignatureLength",
-            "rid": "ri.ProofArtifact.signatureLength",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProofArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1618,6 +1851,18 @@
             },
             "displayName": "SignedAt",
             "rid": "ri.ProofArtifact.signedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signingKeyId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SigningKeyId",
+            "rid": "ri.ProofArtifact.signingKeyId",
             "status": {
               "type": "active"
             },
@@ -1658,7 +1903,7 @@
     "RefSeam": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1667,11 +1912,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "witnessNode",
-          "cardinality": "ONE",
-          "displayName": "witnessNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WitnessNode.witness-node-maintains-seam.RefSeam",
+          "apiName": "witnessNodes",
+          "cardinality": "MANY",
+          "displayName": "witnessNodes",
+          "linkTypeRid": "ri.RefSeam.ref-seam-witness-node.WitnessNode",
           "objectTypeApiName": "WitnessNode",
           "status": "ACTIVE"
         }
@@ -1680,7 +1924,7 @@
         "aliases": [],
         "apiName": "RefSeam",
         "datasources": [],
-        "description": "A boundary in the ref plane where a witness node connects to a peer, carrying serialised state transitions.",
+        "description": "A connection seam between two witness nodes in the ref plane, carrying serialized state transitions.",
         "displayName": "Ref Seam",
         "icon": {
           "color": "#2D72D2",
@@ -1690,6 +1934,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "bytesTransferred": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "BytesTransferred",
+            "rid": "ri.RefSeam.bytesTransferred",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RefSeam.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1762,48 +2030,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSyncedAt": {
+          "lastSyncTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.RefSeam.lastSyncedAt",
+            "displayName": "LastSyncTimestamp",
+            "rid": "ri.RefSeam.lastSyncTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "peerNodeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PeerNodeId",
-            "rid": "ri.RefSeam.peerNodeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RefSeam.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "protocolVersion": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProtocolVersion",
-            "rid": "ri.RefSeam.protocolVersion",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RefSeam.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "seamId": {
+          "seamLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SeamId",
-            "rid": "ri.RefSeam.seamId",
+            "displayName": "SeamLabel",
+            "rid": "ri.RefSeam.seamLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceNodeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceNodeId",
+            "rid": "ri.RefSeam.sourceNodeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetNodeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetNodeId",
+            "rid": "ri.RefSeam.targetNodeId",
             "status": {
               "type": "active"
             },
@@ -1844,7 +2136,7 @@
     "WitnessNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1853,44 +2145,65 @@
       },
       "linkTypes": [
         {
-          "apiName": "seams",
+          "apiName": "fleetProfiles",
           "cardinality": "MANY",
-          "displayName": "seams",
-          "linkTypeRid": "ri.WitnessNode.witness-node-maintains-seam.RefSeam",
+          "displayName": "fleetProfiles",
+          "linkTypeRid": "ri.WitnessNode.witness-node-fleet-profile.FleetProfile",
+          "objectTypeApiName": "FleetProfile",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "refSeams",
+          "cardinality": "ONE",
+          "displayName": "refSeams",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RefSeam.ref-seam-witness-node.WitnessNode",
           "objectTypeApiName": "RefSeam",
           "status": "ACTIVE"
         },
         {
-          "apiName": "archiveStores",
-          "cardinality": "MANY",
-          "displayName": "archiveStores",
-          "linkTypeRid": "ri.WitnessNode.witness-node-owns-archive.ArchiveStore",
-          "objectTypeApiName": "ArchiveStore",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "proofArtifacts",
-          "cardinality": "MANY",
+          "cardinality": "ONE",
           "displayName": "proofArtifacts",
-          "linkTypeRid": "ri.WitnessNode.witness-node-produces-proof.ProofArtifact",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProofArtifact.proof-artifact-witness-node.WitnessNode",
           "objectTypeApiName": "ProofArtifact",
           "status": "ACTIVE"
         },
         {
+          "apiName": "archiveStores",
+          "cardinality": "ONE",
+          "displayName": "archiveStores",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ArchiveStore.archive-store-witness-node.WitnessNode",
+          "objectTypeApiName": "ArchiveStore",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "corsPolicies",
-          "cardinality": "MANY",
+          "cardinality": "ONE",
           "displayName": "corsPolicies",
-          "linkTypeRid": "ri.WitnessNode.witness-node-applies-cors.CorsPolicy",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CorsPolicy.cors-policy-witness-node.WitnessNode",
           "objectTypeApiName": "CorsPolicy",
           "status": "ACTIVE"
         },
         {
-          "apiName": "fleetProfile",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "fleetProfile",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FleetProfile.fleet-profile-contains-node.WitnessNode",
-          "objectTypeApiName": "FleetProfile",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.inga-node-witness-to-repository-anchor.WitnessNode",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.inga-node-witness-to-canonical-parent.WitnessNode",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1898,7 +2211,7 @@
         "aliases": [],
         "apiName": "WitnessNode",
         "datasources": [],
-        "description": "A long-lived process that acts as a single-writer witness for the inga ref plane, owning one socket to every peer and one disk.",
+        "description": "A long-lived process that executes inga decisions: one writer, one socket, one disk. No lease, no fencing epoch.",
         "displayName": "Witness Node",
         "icon": {
           "color": "#2D72D2",
@@ -1908,6 +2221,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WitnessNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1980,48 +2305,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLive": {
+          "isOnline": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsLive",
-            "rid": "ri.WitnessNode.isLive",
+            "displayName": "IsOnline",
+            "rid": "ri.WitnessNode.isOnline",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "NodeId",
-            "rid": "ri.WitnessNode.nodeId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "port": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "Port",
-            "rid": "ri.WitnessNode.port",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "startedAt": {
+          "lastHeartbeat": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.WitnessNode.startedAt",
+            "displayName": "LastHeartbeat",
+            "rid": "ri.WitnessNode.lastHeartbeat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "listenPort": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ListenPort",
+            "rid": "ri.WitnessNode.listenPort",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "nodeLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "NodeLabel",
+            "rid": "ri.WitnessNode.nodeLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WitnessNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WitnessNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2034,6 +2383,18 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.WitnessNode.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "uptimeSeconds": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "UptimeSeconds",
+            "rid": "ri.WitnessNode.uptimeSeconds",
             "status": {
               "type": "active"
             },
@@ -2058,54 +2419,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ingaNodeWitnessGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ingaNodeWitnessGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.inga-node-witness-to-repository-anchor.WitnessNode",
+          "objectTypeApiName": "WitnessNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ingaNodeWitnessDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ingaNodeWitnessDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.inga-node-witness-to-canonical-parent.WitnessNode",
+          "objectTypeApiName": "WitnessNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiIngaNode",
-    "description": "Ontology for the inga witness process layer: long-lived peer nodes, their identity keys, ref-plane seams, archive stores, and proof artifacts that execute decisions without casting votes.",
-    "displayName": "Inga Node Peer Mechanism",
+    "description": "Ontology for the inga mechanism layer: witness nodes, fleet profiles, ref seams, proof artifacts, archive stores, and CORS policies that execute decisions without casting votes.",
+    "displayName": "Inga Witness Node Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-inga-node-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
