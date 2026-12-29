@@ -1,0 +1,273 @@
+{
+  "chain": "inga-lab-v2-f539bb5e-0532-44e8-b3cf-38bb725133a7",
+  "keys": {
+    "w2": "5e5365b50c1a4b6e57bd2b0883f0d4dcc8016661319eab42ab8f092de7b238b6",
+    "w1": "4d6d73f6a30f474aedec546c6c7388af3120d5c6e0fcebe1504758c36f88ac6a",
+    "w4": "b4c5388db49b84e5bb542f83c037c552139dbd1cd8358ae51aca0045f54c084e",
+    "w3": "046e4ee12aecf1fb9aa5a89ea20f8b4b87d942bf590bd8533427c42a79b07c25"
+  },
+  "a": {
+    "v": "inga.head/v1",
+    "ref": "lab/revision",
+    "seq": 0,
+    "cid": "bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a",
+    "prev": null,
+    "height": null
+  },
+  "r": {
+    "v": "inga.head/v1",
+    "ref": "lab/revision",
+    "seq": 1,
+    "cid": "bafkreigmob4yhp4s3emxjkp43pgkvqv5n6bpphmcqcl2gcw4m5ipumbqje",
+    "prev": "bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a",
+    "height": null
+  },
+  "trace": [
+    {
+      "label": "ready",
+      "last": [
+        [
+          2,
+          0,
+          3,
+          0
+        ],
+        [
+          3,
+          0,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          1,
+          3
+        ],
+        [
+          2,
+          0,
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "label": "published",
+      "last": [
+        [
+          10,
+          1,
+          3,
+          3
+        ],
+        [
+          10,
+          1,
+          3,
+          1
+        ],
+        [
+          9,
+          1,
+          2,
+          3
+        ],
+        [
+          9,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "label": "partition",
+      "cut": 8,
+      "blocked": 22,
+      "before": [
+        [
+          10,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          1
+        ]
+      ],
+      "during": [
+        [
+          10,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "label": "rejoined",
+      "last": [
+        [
+          18,
+          2,
+          3,
+          3
+        ],
+        [
+          19,
+          2,
+          3,
+          3
+        ],
+        [
+          18,
+          2,
+          3,
+          3
+        ],
+        [
+          19,
+          2,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "label": "restart",
+      "last": [
+        [
+          23,
+          2,
+          3,
+          3
+        ],
+        [
+          23,
+          2,
+          3,
+          3
+        ],
+        [
+          22,
+          2,
+          3,
+          3
+        ],
+        [
+          22,
+          2,
+          3,
+          3
+        ]
+      ]
+    }
+  ],
+  "publication": [
+    {
+      "cert": {
+        "height": 8,
+        "hash": "94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 8, :inga.block/parent-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":0,\\\"cid\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"prev\\\":null,\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 800, :inga.block/round 8, :inga.block/justify {:inga.qc/version 2, :inga.qc/block-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.qc/height 7, :inga.qc/witnesses #{\"w1\" \"w4\" \"w3\"}, :inga.qc/vote-count 3, :inga.qc/view 7, :inga.qc/sigs {\"w1\" \"3tC3jqtM9mNIA0fsmccYM+YeuY24ARCzFCb5b0YTs1PpfSED+xFBzemnwmBnDkuC9tEwQ/XUBffFjjjxXr03Cg==\", \"w4\" \"sRqoC+HwmsKc8fpLQ7NzIKJf7GbEn6m0Ulqm7cj24KOF65UAAOHO+05EbOlNoJthREi5IvZL8qivlWWB5N+5BA==\", \"w3\" \"unVuk2Yqt+dH7EW5msMebuaHcaHA9u1CWQ8x1LXAWXqY27AfdeqTDU4BzYFwJljcxZrnktbue4xHWm0XibavCw==\"}, :inga.qc/origin :fold-vote}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85\", :inga.qc/height 8, :inga.qc/witnesses #{\"w1\" \"w2\" \"w3\"}, :inga.qc/vote-count 3, :inga.qc/view 8, :inga.qc/sigs {\"w1\" \"20sF76u75Do9CrPgpkonZP1jHxAlQHT299khhdFruTUwDwJT/olUaHwiTUMEj1+g1soZ0BMDTnQI7a7klHMmDQ==\", \"w2\" \"qkMUAPg9n6P+KKADSw4TzAyP9GImLcts5/o4a8GEZLdjLRhAUIZ4w6sPXikct3O9iL+ZD42/qhWfLQDSaKCACA==\", \"w3\" \"1ovJ/5BL0FG10bsrA3KDmoszDdbnB0lGAdYKq0wvgkA81aFfuHg5MGK99DmLIQ5Y6d/LDs66EhLdlgKmDIviAQ==\"}, :inga.qc/origin :fold-vote}}"
+    },
+    {
+      "cert": {
+        "height": 8,
+        "hash": "94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 8, :inga.block/parent-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":0,\\\"cid\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"prev\\\":null,\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 800, :inga.block/round 8, :inga.block/justify {:inga.qc/block-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.qc/height 7, :inga.qc/witnesses #{\"w1\" \"w3\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/version 2, :inga.qc/view 7, :inga.qc/sigs {\"w1\" \"3tC3jqtM9mNIA0fsmccYM+YeuY24ARCzFCb5b0YTs1PpfSED+xFBzemnwmBnDkuC9tEwQ/XUBffFjjjxXr03Cg==\", \"w4\" \"sRqoC+HwmsKc8fpLQ7NzIKJf7GbEn6m0Ulqm7cj24KOF65UAAOHO+05EbOlNoJthREi5IvZL8qivlWWB5N+5BA==\", \"w3\" \"unVuk2Yqt+dH7EW5msMebuaHcaHA9u1CWQ8x1LXAWXqY27AfdeqTDU4BzYFwJljcxZrnktbue4xHWm0XibavCw==\"}}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85\", :inga.qc/height 8, :inga.qc/witnesses #{\"w2\" \"w1\" \"w3\"}, :inga.qc/vote-count 3, :inga.qc/view 8, :inga.qc/sigs {\"w2\" \"qkMUAPg9n6P+KKADSw4TzAyP9GImLcts5/o4a8GEZLdjLRhAUIZ4w6sPXikct3O9iL+ZD42/qhWfLQDSaKCACA==\", \"w1\" \"20sF76u75Do9CrPgpkonZP1jHxAlQHT299khhdFruTUwDwJT/olUaHwiTUMEj1+g1soZ0BMDTnQI7a7klHMmDQ==\", \"w3\" \"1ovJ/5BL0FG10bsrA3KDmoszDdbnB0lGAdYKq0wvgkA81aFfuHg5MGK99DmLIQ5Y6d/LDs66EhLdlgKmDIviAQ==\"}, :inga.qc/origin :fold-vote}}"
+    },
+    {
+      "cert": {
+        "height": 8,
+        "hash": "94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 8, :inga.block/parent-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":0,\\\"cid\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"prev\\\":null,\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 800, :inga.block/round 8, :inga.block/justify {:inga.qc/block-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.qc/height 7, :inga.qc/witnesses #{\"w1\" \"w3\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/version 2, :inga.qc/view 7, :inga.qc/sigs {\"w1\" \"3tC3jqtM9mNIA0fsmccYM+YeuY24ARCzFCb5b0YTs1PpfSED+xFBzemnwmBnDkuC9tEwQ/XUBffFjjjxXr03Cg==\", \"w4\" \"sRqoC+HwmsKc8fpLQ7NzIKJf7GbEn6m0Ulqm7cj24KOF65UAAOHO+05EbOlNoJthREi5IvZL8qivlWWB5N+5BA==\", \"w3\" \"unVuk2Yqt+dH7EW5msMebuaHcaHA9u1CWQ8x1LXAWXqY27AfdeqTDU4BzYFwJljcxZrnktbue4xHWm0XibavCw==\"}}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85\", :inga.qc/height 8, :inga.qc/witnesses #{\"w3\" \"w2\" \"w1\"}, :inga.qc/vote-count 3, :inga.qc/view 8, :inga.qc/sigs {\"w3\" \"1ovJ/5BL0FG10bsrA3KDmoszDdbnB0lGAdYKq0wvgkA81aFfuHg5MGK99DmLIQ5Y6d/LDs66EhLdlgKmDIviAQ==\", \"w2\" \"qkMUAPg9n6P+KKADSw4TzAyP9GImLcts5/o4a8GEZLdjLRhAUIZ4w6sPXikct3O9iL+ZD42/qhWfLQDSaKCACA==\", \"w1\" \"20sF76u75Do9CrPgpkonZP1jHxAlQHT299khhdFruTUwDwJT/olUaHwiTUMEj1+g1soZ0BMDTnQI7a7klHMmDQ==\"}, :inga.qc/origin :fold-vote}}"
+    },
+    {
+      "cert": {
+        "height": 8,
+        "hash": "94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 8, :inga.block/parent-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":0,\\\"cid\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"prev\\\":null,\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 800, :inga.block/round 8, :inga.block/justify {:inga.qc/block-hash \"98bd8a72436efd6c9c0878c0b4bd07b155be36926b464bd4396cc45e5b539fdc\", :inga.qc/height 7, :inga.qc/witnesses #{\"w1\" \"w3\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/version 2, :inga.qc/view 7, :inga.qc/sigs {\"w1\" \"3tC3jqtM9mNIA0fsmccYM+YeuY24ARCzFCb5b0YTs1PpfSED+xFBzemnwmBnDkuC9tEwQ/XUBffFjjjxXr03Cg==\", \"w4\" \"sRqoC+HwmsKc8fpLQ7NzIKJf7GbEn6m0Ulqm7cj24KOF65UAAOHO+05EbOlNoJthREi5IvZL8qivlWWB5N+5BA==\", \"w3\" \"unVuk2Yqt+dH7EW5msMebuaHcaHA9u1CWQ8x1LXAWXqY27AfdeqTDU4BzYFwJljcxZrnktbue4xHWm0XibavCw==\"}}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"94d4fc088e1c473fab1e390c623ecdae177e82b0518d3d8b276c246f83c33a85\", :inga.qc/height 8, :inga.qc/witnesses #{\"w2\" \"w3\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/view 8, :inga.qc/sigs {\"w2\" \"qkMUAPg9n6P+KKADSw4TzAyP9GImLcts5/o4a8GEZLdjLRhAUIZ4w6sPXikct3O9iL+ZD42/qhWfLQDSaKCACA==\", \"w3\" \"1ovJ/5BL0FG10bsrA3KDmoszDdbnB0lGAdYKq0wvgkA81aFfuHg5MGK99DmLIQ5Y6d/LDs66EhLdlgKmDIviAQ==\", \"w4\" \"i/7Oav2dYb4MhrkJSI72B36MH9L+LNQkB3vayOFbkLnxt4QR+HUMCr9+2IsjgZMRlRFQ0lpeCOiiCugx5+pgAw==\"}, :inga.qc/origin :fold-vote}}"
+    }
+  ],
+  "withdrawal": [
+    {
+      "cert": {
+        "height": 14,
+        "hash": "221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 14, :inga.block/parent-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":1,\\\"cid\\\":\\\"bafkreigmob4yhp4s3emxjkp43pgkvqv5n6bpphmcqcl2gcw4m5ipumbqje\\\",\\\"prev\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 1400, :inga.block/round 16, :inga.block/justify {:inga.qc/version 2, :inga.qc/block-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.qc/height 13, :inga.qc/witnesses #{\"w4\" \"w3\" \"w2\"}, :inga.qc/vote-count 3, :inga.qc/view 15, :inga.qc/sigs {\"w4\" \"hBLs991vkd33a/u9uxrzw7AS/ARUfrawnsnsVwT6LWvABp6qlL1GogR8n4tQq+oxV48TwylmqKQgMgo9guezCQ==\", \"w3\" \"mqqj69fbslIaRCSlTFeQIwUT6oHIQneHf+sIBjCErzkdv/897glGyzv5BdVSpbdlLSKzTe5H1XymwQ9qewszDw==\", \"w2\" \"nMVRUiXdWaji8uwqF9pqA7XBt1mzxT+sh+SFerF7g0WpxOP8TnOv5d9NNvlpg2FJZOJnWy50Fp7Fo3n+s46UDg==\"}, :inga.qc/origin :fold-vote}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0\", :inga.qc/height 14, :inga.qc/witnesses #{\"w1\" \"w2\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/view 16, :inga.qc/sigs {\"w1\" \"8pKzw8BBwoXV1VrGqZIouwYXvx4z+8EWLryGKyaLLRlo4Hq0vyjgfNMIZw2wE7z5WoG3Oz7DapjF3f+K0pD6Aw==\", \"w2\" \"/Q4pFJIl0ve2BNn8UyqkO8fYVxL0P9yGOGvxuCfJ+TMYnaQUredv1DlfUZFrNA3sQT1phAMuYmtccWhltxxjBg==\", \"w4\" \"MdCjEzWDfnIb+3LzXN0BrtBLxqvWwYmAUJPx2Bb150/tgScEF3XhPaq5aqDV4UV+P6SqrdBUXnfqmRvIkFd2Dw==\"}, :inga.qc/origin :fold-vote}}"
+    },
+    {
+      "cert": {
+        "height": 14,
+        "hash": "221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 14, :inga.block/parent-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":1,\\\"cid\\\":\\\"bafkreigmob4yhp4s3emxjkp43pgkvqv5n6bpphmcqcl2gcw4m5ipumbqje\\\",\\\"prev\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 1400, :inga.block/round 16, :inga.block/justify {:inga.qc/block-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.qc/height 13, :inga.qc/witnesses #{\"w2\" \"w3\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/version 2, :inga.qc/view 15, :inga.qc/sigs {\"w4\" \"hBLs991vkd33a/u9uxrzw7AS/ARUfrawnsnsVwT6LWvABp6qlL1GogR8n4tQq+oxV48TwylmqKQgMgo9guezCQ==\", \"w3\" \"mqqj69fbslIaRCSlTFeQIwUT6oHIQneHf+sIBjCErzkdv/897glGyzv5BdVSpbdlLSKzTe5H1XymwQ9qewszDw==\", \"w2\" \"nMVRUiXdWaji8uwqF9pqA7XBt1mzxT+sh+SFerF7g0WpxOP8TnOv5d9NNvlpg2FJZOJnWy50Fp7Fo3n+s46UDg==\"}}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0\", :inga.qc/height 14, :inga.qc/witnesses #{\"w2\" \"w1\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/view 16, :inga.qc/sigs {\"w2\" \"/Q4pFJIl0ve2BNn8UyqkO8fYVxL0P9yGOGvxuCfJ+TMYnaQUredv1DlfUZFrNA3sQT1phAMuYmtccWhltxxjBg==\", \"w1\" \"8pKzw8BBwoXV1VrGqZIouwYXvx4z+8EWLryGKyaLLRlo4Hq0vyjgfNMIZw2wE7z5WoG3Oz7DapjF3f+K0pD6Aw==\", \"w4\" \"MdCjEzWDfnIb+3LzXN0BrtBLxqvWwYmAUJPx2Bb150/tgScEF3XhPaq5aqDV4UV+P6SqrdBUXnfqmRvIkFd2Dw==\"}, :inga.qc/origin :fold-vote}}"
+    },
+    {
+      "cert": {
+        "height": 14,
+        "hash": "221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 14, :inga.block/parent-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":1,\\\"cid\\\":\\\"bafkreigmob4yhp4s3emxjkp43pgkvqv5n6bpphmcqcl2gcw4m5ipumbqje\\\",\\\"prev\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 1400, :inga.block/round 16, :inga.block/justify {:inga.qc/block-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.qc/height 13, :inga.qc/witnesses #{\"w2\" \"w3\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/version 2, :inga.qc/view 15, :inga.qc/sigs {\"w4\" \"hBLs991vkd33a/u9uxrzw7AS/ARUfrawnsnsVwT6LWvABp6qlL1GogR8n4tQq+oxV48TwylmqKQgMgo9guezCQ==\", \"w3\" \"mqqj69fbslIaRCSlTFeQIwUT6oHIQneHf+sIBjCErzkdv/897glGyzv5BdVSpbdlLSKzTe5H1XymwQ9qewszDw==\", \"w2\" \"nMVRUiXdWaji8uwqF9pqA7XBt1mzxT+sh+SFerF7g0WpxOP8TnOv5d9NNvlpg2FJZOJnWy50Fp7Fo3n+s46UDg==\"}}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0\", :inga.qc/height 14, :inga.qc/witnesses #{\"w2\" \"w1\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/view 16, :inga.qc/sigs {\"w2\" \"/Q4pFJIl0ve2BNn8UyqkO8fYVxL0P9yGOGvxuCfJ+TMYnaQUredv1DlfUZFrNA3sQT1phAMuYmtccWhltxxjBg==\", \"w1\" \"8pKzw8BBwoXV1VrGqZIouwYXvx4z+8EWLryGKyaLLRlo4Hq0vyjgfNMIZw2wE7z5WoG3Oz7DapjF3f+K0pD6Aw==\", \"w4\" \"MdCjEzWDfnIb+3LzXN0BrtBLxqvWwYmAUJPx2Bb150/tgScEF3XhPaq5aqDV4UV+P6SqrdBUXnfqmRvIkFd2Dw==\"}, :inga.qc/origin :fold-vote}}"
+    },
+    {
+      "cert": {
+        "height": 14,
+        "hash": "221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0",
+        "votes": 3
+      },
+      "proof": "{:block {:inga.block/height 14, :inga.block/parent-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.block/proposals [\"{\\\"v\\\":\\\"inga.head/v1\\\",\\\"ref\\\":\\\"lab/revision\\\",\\\"seq\\\":1,\\\"cid\\\":\\\"bafkreigmob4yhp4s3emxjkp43pgkvqv5n6bpphmcqcl2gcw4m5ipumbqje\\\",\\\"prev\\\":\\\"bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a\\\",\\\"height\\\":null}\"], :inga.block/proposer \"w1\", :inga.block/ts 1400, :inga.block/round 16, :inga.block/justify {:inga.qc/block-hash \"b0e37afeae21e229bff6dd537dbbd27a987189d4de4312b7395bf95b5c8a9a58\", :inga.qc/height 13, :inga.qc/witnesses #{\"w2\" \"w3\" \"w4\"}, :inga.qc/vote-count 3, :inga.qc/version 2, :inga.qc/view 15, :inga.qc/sigs {\"w4\" \"hBLs991vkd33a/u9uxrzw7AS/ARUfrawnsnsVwT6LWvABp6qlL1GogR8n4tQq+oxV48TwylmqKQgMgo9guezCQ==\", \"w3\" \"mqqj69fbslIaRCSlTFeQIwUT6oHIQneHf+sIBjCErzkdv/897glGyzv5BdVSpbdlLSKzTe5H1XymwQ9qewszDw==\", \"w2\" \"nMVRUiXdWaji8uwqF9pqA7XBt1mzxT+sh+SFerF7g0WpxOP8TnOv5d9NNvlpg2FJZOJnWy50Fp7Fo3n+s46UDg==\"}}, :inga.block/version 2}, :qc {:inga.qc/version 2, :inga.qc/block-hash \"221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0\", :inga.qc/height 14, :inga.qc/witnesses #{\"w2\" \"w4\" \"w1\"}, :inga.qc/vote-count 3, :inga.qc/view 16, :inga.qc/sigs {\"w2\" \"/Q4pFJIl0ve2BNn8UyqkO8fYVxL0P9yGOGvxuCfJ+TMYnaQUredv1DlfUZFrNA3sQT1phAMuYmtccWhltxxjBg==\", \"w4\" \"MdCjEzWDfnIb+3LzXN0BrtBLxqvWwYmAUJPx2Bb150/tgScEF3XhPaq5aqDV4UV+P6SqrdBUXnfqmRvIkFd2Dw==\", \"w1\" \"8pKzw8BBwoXV1VrGqZIouwYXvx4z+8EWLryGKyaLLRlo4Hq0vyjgfNMIZw2wE7z5WoG3Oz7DapjF3f+K0pD6Aw==\"}, :inga.qc/origin :fold-vote}}"
+    }
+  ],
+  "restored": {
+    "height": 14,
+    "hash": "221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0",
+    "votes": 3
+  }
+}

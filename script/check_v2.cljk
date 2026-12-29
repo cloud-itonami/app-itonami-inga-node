@@ -1,0 +1,67 @@
+(ns check-v2
+  "Offline replay of public evidence. Trust in the recorded roster and
+  observed transport events remains an assumption."
+  (:require [inga-node.proof :as proof]
+            [inga-node.seams :as seams]
+            [inga.consensus :as c]
+            [inga.attest :as att]
+            [inga.wire :as wire]
+            ["node:fs" :as fs]))
+
+(defn check! [x] (when-not x (throw (js/Error. "rejoin evidence mismatch"))))
+(def members ["w1" "w2" "w3" "w4"])
+(def a {"v" "inga.head/v1" "ref" "lab/revision" "seq" 0 "prev" nil "height" nil
+        "cid" "bafkreichcgzpbdbmc7rslabcj2bvl2oqbrqyylpujebbalsh6fpchuev5a"})
+(def r (assoc a "seq" 1 "prev" (get a "cid")
+              "cid" "bafkreigmob4yhp4s3emxjkp43pgkvqv5n6bpphmcqcl2gcw4m5ipumbqje"))
+
+(defn certificate [entry chain pubkeys record]
+  (let [{:keys [block qc]} (proof/decode (get entry "proof"))
+        cert (get entry "cert")
+        bh (seams/hash-fn block)
+        validate #(att/verify-certificate qc % 3 (seams/verify-fn pubkeys) (wire/admits members))]
+    (check! (= 2 (c/block-version block) (c/qc-version qc)))
+    (check! (= bh (:inga.qc/block-hash qc) (get cert "hash")))
+    (check! (= (:inga.block/height block) (:inga.qc/height qc) (get cert "height")))
+    (check! (= (get cert "votes") (count (:inga.qc/witnesses qc))))
+    (check! (some #(= record (js->clj (js/JSON.parse %))) (:inga.block/proposals block)))
+    (check! (nil? (validate chain)))
+    (check! (some? (validate (str chain "/other"))))
+    (check! (not= bh (seams/hash-fn (update block :inga.block/round inc))))
+    (check! (not= bh (seams/hash-fn (update-in block [:inga.block/justify :inga.qc/view] inc))))
+    bh))
+
+(defn audit [file]
+  (let [{:strs [chain keys publication withdrawal restored trace] :as run}
+        (js->clj (js/JSON.parse (fs/readFileSync file "utf8")))
+        part (nth trace 2)
+        after (get-in trace [3 "last"])
+        restart (get-in trace [4 "last"])]
+    (check! (= (set members) (set (map first keys))))
+    (check! (= 4 (count (set (vals keys)))))
+    (check! (= ["ready" "published" "partition" "rejoined" "restart"] (mapv #(get % "label") trace)))
+    (check! (= 4 (count after) (count restart) (count (get part "before")) (count (get part "during"))))
+    (check! (and (pos? (get part "cut")) (pos? (get part "blocked"))))
+    (check! (= (mapv #(take 2 %) (get part "before")) (mapv #(take 2 %) (get part "during"))))
+    (check! (every? #(= 1 (second %)) (get part "during")))
+    (check! (every? #(= 2 (second %)) (concat after restart)))
+    (check! (every? true? (map > (map first restart) (map first after))))
+    (check! (= a (get run "a")))
+    (check! (= r (get run "r")))
+    (doseq [[rows rec] [[publication a] [withdrawal r]]]
+      (check! (= 4 (count rows)))
+      (check! (apply = (map #(certificate % chain keys rec) rows))))
+    (check! (< (get-in publication [0 "cert" "height"]) (get-in withdrawal [0 "cert" "height"])))
+    (check! (= restored (get-in withdrawal [0 "cert"])))
+    (println file "8 certificate readbacks verified")
+    [chain (vals keys)]))
+
+(let [runs (mapv audit *command-line-args*)]
+  (check! (seq runs))
+  (check! (= (count runs) (count (set (map first runs)))))
+  (check! (= (* 4 (count runs)) (count (set (mapcat second runs))))))
+
+(check! (= "cf043e8b5a440d32a4165a915cda111bc8892394a417742ea69a024937aff84a"
+           (seams/hash-fn {:inga.block/height 1 :inga.block/parent-hash "p"
+                           :inga.block/proposer "w1" :inga.block/ts 7
+                           :inga.block/proposals []})))

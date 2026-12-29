@@ -1,0 +1,48 @@
+(ns witness-v2
+  "Disposable witness for the isolated recovery test. No external listeners."
+  (:require [inga-node.identity :as id]
+            [inga-node.node :as node]
+            [inga-node.proof :as proof]
+            [inga-node.seams :as seams]
+            [inga.consensus :as c]
+            [inga.attest :as att]
+            [inga.wire :as wire]))
+
+(def roster ["w1" "w2" "w3" "w4"])
+(defn require! [ok] (when-not ok (throw (js/Error. "invalid v2 experiment"))))
+(defn check-proof [chain keys text record]
+  (let [{:keys [block qc]} (proof/decode text)
+        verify (seams/verify-fn keys)
+        check #(att/verify-certificate qc % 3 verify (wire/admits roster))]
+    (require! (and (= 2 (c/block-version block) (c/qc-version qc))
+                   (= (:inga.block/height block) (:inga.qc/height qc))
+                   (= (seams/hash-fn block) (:inga.qc/block-hash qc))
+                   (some #(= record (js->clj (js/JSON.parse %))) (:inga.block/proposals block))
+                   (nil? (check chain))
+                   (some? (check (str chain "-other")))))
+    {:height (:inga.block/height block)
+     :hash (:inga.qc/block-hash qc)
+     :votes (count (:inga.qc/witnesses qc))}))
+
+(let [w (.-WITNESS js/process.env)
+      data (.-DATA js/process.env)]
+  (require! (and (= 2 c/format-version) (some #{w} roster) (fn? (.-send js/process))))
+  (let [seed (id/ensure-seed! data)
+        public (id/public-hex seed)]
+    (.on js/process "disconnect" #(js/process.exit 0))
+    (.once js/process "message"
+           (fn [cfg]
+             (let [{:strs [keys chain port peers]} (js->clj cfg)]
+               (require! (and (re-matches #"inga-lab-v2-[a-f0-9-]{36}" chain)
+                              (= public (get keys w))
+                              (= (set roster) (set (map first keys)))
+                              (= 4 (count (set (vals keys))))
+                              (every? #(re-matches #"ws://127\.0\.0\.1:[0-9]+" %) (vals peers))))
+               (node/start! {:witness w :witnesses roster :peers peers :pubkeys keys
+                             :seed-hex seed :chain-id chain :port port :bind "127.0.0.1"
+                             :data-dir data :tick-ms 250 :view-ms 2000})
+               (.on js/process "message"
+                    (fn [m]
+                      (let [{:strs [text record]} (js->clj m)]
+                        (.send js/process (clj->js (check-proof chain keys text record)))))))))
+    (.send js/process public)))

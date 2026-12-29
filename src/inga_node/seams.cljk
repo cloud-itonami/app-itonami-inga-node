@@ -6,14 +6,18 @@
   forced `@noble/*`; in a long-lived Node process `node:crypto` is
   synchronous already and is the platform's own implementation.
 
-  ## The bytes match the Worker deployment on purpose
+  ## Version 1 matches the historical Worker deployment.
+
+  New v2 lab chains delegate serialization to inga.consensus to include
+  the proposal round, format and justification view. Never mix the two.
 
   `canonical-block` is copied from `inga-replica.seams`, field for field. Two
   implementations of one chain that hash blocks differently are two chains
   that cannot see each other, and the migration off Durable Objects wants
   both halves able to coexist while it happens. If this ever has to change,
   it changes in both places in one commit or not at all."
-  (:require [kotoba.lang.text :as str]
+  (:require [inga.consensus :as consensus]
+            [kotoba.lang.text :as str]
             ["node:crypto" :as nc]))
 
 (defn- canonical-block
@@ -33,7 +37,13 @@
 
 (defn hash-fn [b]
   (-> (nc/createHash "sha256")
-      (.update (canonical-block b) "utf8")
+      (.update (case (:inga.block/version b 1)
+                 1 (canonical-block b)
+                 2 (let [encoded (consensus/canonical-block b)]
+                     (when-not (.includes encoded "\nversion=2\njustify-view=")
+                       (throw (ex-info "v2 core required" {})))
+                     encoded)
+                 (throw (ex-info "unsupported block version" {}))) "utf8")
       (.digest "hex")))
 
 (defn- der-private
