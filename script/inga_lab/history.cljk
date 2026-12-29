@@ -1,0 +1,106 @@
+(ns inga-lab.history
+  "Read-only verification of seven fixed Inga v2 archive snapshots.
+  The caller supplies the trust root and authenticated, bounded GET transport."
+  (:require [inga-node.seams :as seams]
+            [inga.paged-prefix :as paged]
+            [inga.consensus :as c]
+            [kotoba.lang.edn :as edn]))
+
+(defn- ensure! [ok reason]
+  (when-not ok (throw (ex-info (name reason) {:reason reason}))))
+
+(defn- read-value [read! w path]
+  (let [text (read! w path)]
+    (ensure! (and (string? text) (<= (js/Buffer.byteLength text "utf8") (* 8 1024 1024)))
+             :bad-response)
+    (edn/read-string text)))
+
+(defn- digest? [x] (and (string? x) (re-matches #"[a-f0-9]{64}" x)))
+
+(defn- context [{:keys [chain-id genesis witnesses pubkeys]}]
+  (ensure! (and (vector? witnesses) (= 7 (count witnesses) (count (set witnesses)))
+                (= (set witnesses) (set (keys pubkeys)))
+                (= 7 (count (set (vals pubkeys)))) (every? digest? (vals pubkeys))
+                (= 2 (c/block-version genesis))) :invalid-trust)
+  (let [ctx {:chain-id chain-id :genesis genesis :witnesses witnesses
+             :quorum 5 :max-blocks 128 :hash-fn seams/hash-fn
+             :verify-fn (seams/verify-fn pubkeys)}]
+    (ensure! (= :collecting (:status (paged/begin ctx))) :invalid-trust)
+    ctx))
+
+(defn- snapshot [read! w chain-id ceiling]
+  (let [cp (read-value read! w "/local-finalized-checkpoint")
+        h (:committed-height cp)]
+    (ensure! (and (= chain-id (:chain-id cp)) (pos-int? h) (<= h ceiling)
+                  (= 3 (count (:blocks cp))) (= 2 (c/qc-version (:tip-qc cp))))
+             :bad-checkpoint)
+    cp))
+
+(defn- v2? [block]
+  (and (= 2 (c/block-version block))
+       (or (zero? (:inga.block/height block))
+           (= 2 (c/qc-version (:inga.block/justify block))))))
+
+(defn- scan [ctx read! w cp marks width]
+  (let [h (:committed-height cp)]
+    (loop [s (paged/begin ctx) hashes {}]
+      (let [start (:next-height s)]
+        (if (> start h)
+          (let [result (paged/finish s cp)]
+            (ensure! (and (= :finalized (:status result)) (= h (:height result))
+                          (every? v2? (:blocks cp))) :unverified-finality)
+            {:witness w :height h :committed-hash (get hashes h)
+             :pages (:pages result) :hashes hashes})
+          (let [n (min width (inc (- h start)))
+                path (str "/local-finalized-range?from=" start "&limit=" n)
+                page (read-value read! w path)
+                next-state (paged/append-page s page)]
+            (ensure! (and (= :collecting (:status next-state))
+                          (= (+ start n) (:next-height next-state))
+                          (every? v2? (:blocks page))) :unverified-range)
+            (recur next-state
+                   (reduce (fn [acc block]
+                             (let [i (:inga.block/height block)]
+                               (if (contains? marks i)
+                                 (assoc acc i (seams/hash-fn block)) acc)))
+                           hashes (:blocks page)))))))))
+
+(defn compare-histories
+  "Each read! returns a single EDN response string, or throws.
+  A prior accepted :pin is required after the first window. Never derive
+  trust, the operator work cap, or the last accepted pin from a server."
+  [trust read! {:keys [max-height page-size pin] :or {page-size 32}}]
+  (try
+    (let [{:keys [chain-id witnesses genesis] :as ctx} (context trust)
+          scope {:chain-id chain-id :genesis (seams/hash-fn genesis)
+                 :roster (mapv (fn [w] [w (get-in trust [:pubkeys w])]) witnesses)}
+          previous (:heads pin)]
+      (ensure! (and (pos-int? max-height) (<= max-height 9007199254740988)
+                    (pos-int? page-size) (<= page-size 128)) :invalid-bounds)
+      (when (some? pin)
+        (ensure! (and (= scope (:scope pin)) (= (set witnesses) (set (keys previous)))
+                      (every? (fn [[h digest :as pair]]
+                                (and (vector? pair) (= 2 (count pair)) (pos-int? h)
+                                     (digest? digest))) (vals previous))) :invalid-pin))
+      (let [snapshots (mapv #(snapshot read! % chain-id max-height) witnesses)
+            heights (mapv :committed-height snapshots)
+            common (apply min heights)
+            marks (set (concat heights (map first (vals previous))))
+            rows (mapv #(scan ctx read! %1 %2 marks page-size) witnesses snapshots)
+            ;; Compare at every overlap boundary, including the ends of
+            ;; longer histories that might disagree above the slowest one.
+            conflicts (vec (for [h (sort marks)
+                                 :let [known (for [[i digest] (vals previous) :when (= i h)] digest)
+                                       observed (keep #(get-in % [:hashes h]) rows)]
+                                 :when (> (count (set (concat known observed))) 1)] h))
+            heads (into {} (map (fn [row] [(:witness row) [(:height row) (:committed-hash row)]]) rows))]
+        (cond
+          (seq conflicts) {:status :conflict :heights conflicts :heads heads}
+          (some (fn [[w [h]]] (< (first (heads w)) h)) previous)
+          {:status :rejected :reason :rollback}
+          :else {:status :consistent :common-height common
+                 :common-hash (get-in rows [0 :hashes common])
+                 :pages (reduce + (map :pages rows))
+                 :pin {:scope scope :heads heads}})))
+    (catch :default e
+      {:status :rejected :reason (or (:reason (ex-data e)) :unreadable)})))
