@@ -1,0 +1,96 @@
+(ns history-v2
+  "Fresh or replayed offline Inga archive fixtures. No network or stored private keys."
+  (:require [inga-lab.history :as history]
+            [inga-node.seams :as seams]
+            [inga.consensus :as c]
+            [inga.attest :as att]
+            [kotoba.lang.edn :as edn]
+            ["node:crypto" :as crypto]
+            ["node:fs" :as fs]))
+
+(def members (mapv #(str "w" %) (range 1 8)))
+(def genesis (c/make-block {:height 0 :proposals [] :proposer "w1" :ts 0}))
+(defn generate []
+  (let [seeds (into {} (for [w members] [w (.toString (crypto/randomBytes 32) "hex")]))
+        chain (str "offline-archive-" (crypto/randomUUID))
+        trust {:genesis genesis :chain-id chain :witnesses members
+               :pubkeys (into {} (for [[w seed] seeds] [w (seams/public-hex seed)]))}
+        certify (fn [block]
+                  (let [h (:inga.block/height block)
+                        votes (mapv #(att/sign-vote (c/make-vote % (seams/hash-fn block) h)
+                                                    chain h (seams/sign-fn (seeds %))) (take 5 members))]
+                    (att/certify (c/qc votes 7 h) votes)))
+        extend (fn [blocks i]
+                 (let [parent (peek blocks) h (count blocks)]
+                   (conj blocks (c/make-block {:height h :parent-hash (seams/hash-fn parent)
+                                               :proposals [] :proposer (c/led-by members h)
+                                               :ts i :round h :justify (certify parent)}))))
+        main (reduce extend [genesis] (range 1 10))
+        ;; A deliberate negative control. This creates conflicting signed
+        ;; histories offline, bypassing honest vote and proposal selection.
+        other (reduce extend (subvec main 0 5) (range 105 110))]
+    {:trust trust :main main :other other
+     :main-tip (certify (peek main)) :other-tip (certify (peek other))}))
+
+(def fixture (if-let [file (first *command-line-args*)]
+               (edn/read-string (fs/readFileSync file "utf8"))
+               (generate)))
+(def trust (:trust fixture))
+(def chain (:chain-id trust))
+(def skew [2 3 4 5 6 7 7])
+(defn transport [heights split edit]
+  (fn [w path]
+    (let [h (get (zipmap members heights) w)
+          alt (contains? split w)
+          blocks (if alt (:other fixture) (:main fixture))
+          response
+          (if (= path "/local-finalized-checkpoint")
+            {:chain-id chain :committed-height h :blocks (subvec blocks h (+ h 3))
+             :tip-qc (if (= 7 h)
+                       (if alt (:other-tip fixture) (:main-tip fixture))
+                       (:inga.block/justify (nth blocks (+ h 3))))}
+            (let [[_ a b] (re-matches #"/local-finalized-range\?from=([0-9]+)&limit=([0-9]+)" path)
+                  start (js/Number a) end (+ start (js/Number b))]
+              (when-not (and a (<= end (inc h))) (throw (js/Error. "bad request")))
+              {:chain-id chain :from start :to (dec end) :blocks (subvec blocks start end)}))]
+      (binding [*print-namespace-maps* false]
+        (pr-str (if (and edit (= w "w6")) (edit response) response))))))
+
+(def opts {:max-height 7 :page-size 2})
+(defn expect [actual wanted]
+  (when-not (= wanted actual)
+    (throw (js/Error. (str "expected " wanted ", got " actual)))))
+(defn run [heights split edit options]
+  (history/compare-histories trust (transport heights split edit) options))
+(def baseline (run skew #{} nil opts))
+(expect (:status baseline) :consistent)
+(expect (:common-height baseline) 2)
+(expect (:common-hash baseline) (seams/hash-fn (nth (:main fixture) 2)))
+(expect (:pages baseline) (+ 2 2 3 3 4 4 4))
+(expect (:reason (history/compare-histories
+                 (assoc-in trust [:pubkeys "w7"] (get-in trust [:pubkeys "w1"]))
+                 (transport skew #{} nil) opts)) :invalid-trust)
+(expect (:reason (run skew #{} nil (assoc opts :page-size 129))) :invalid-bounds)
+(def pinned (assoc opts :pin (:pin baseline)))
+(def seven (vec (repeat 7 7)))
+(expect (:status (run seven #{} nil pinned)) :consistent)
+(def conflict (run skew #{"w7"} nil opts))
+(expect (:status conflict) :conflict)
+(expect (:heights conflict) [5 6 7])
+(expect (:status (run seven (set members) nil pinned)) :conflict)
+(expect (:reason (run (assoc skew 6 6) #{} nil pinned)) :rollback)
+(expect (:reason (run skew #{} nil (assoc opts :max-height 6))) :bad-checkpoint)
+(expect (:reason (run skew #{} nil (assoc-in pinned [:pin :scope :chain-id] "other"))) :invalid-pin)
+(doseq [edit [(fn [x] (assoc x :chain-id "other"))
+              (fn [x] (if (:from x) (update x :from inc) x))
+              (fn [x] (if (= 2 (:from x)) (update x :blocks pop) x))
+              (fn [x] (if (= 0 (:from x)) (assoc-in x [:blocks 0 :inga.block/ts] 1) x))
+              (fn [x] (if (= 2 (:from x)) (assoc-in x [:blocks 0 :inga.block/justify :inga.qc/sigs "w1"] "bad") x))
+              (fn [x] (if (:tip-qc x) (assoc-in x [:tip-qc :inga.qc/sigs "w1"] "bad") x))
+              (fn [x] (if (:tip-qc x) (update-in x [:blocks 0 :inga.block/ts] inc) x))
+              (fn [_] (throw (js/Error. "missing")))]]
+  (expect (:status (run skew #{} edit opts)) :rejected))
+(if (seq *command-line-args*)
+  (println (pr-str {:heights skew :common (:common-height baseline) :pages (:pages baseline)
+                    :conflicting-heights (:heights conflict) :replay :verified}))
+  (binding [*print-namespace-maps* false] (println (pr-str fixture))))

@@ -383,8 +383,8 @@ three blocks agree with that last archived block, validates its two descendants
 and signed tip QC, then applies the three-chain rule. The checkpoint response
 alone is insufficient: the server's claimed height and hash are untrusted.
 Pages allow reading beyond the old 8192-block *response* limit without an
-unbounded HTTP body. This release provides the producer endpoints; it does not
-yet include a streaming external verifier or a compact trusted state root.
+unbounded HTTP body. The separate v2 archive reader below consumes pages
+through an operator-supplied transport. There is no compact trusted state root.
 Reading and verifying from genesis remains O(history). The local archive is
 still one host's custody until replicated and independently read back.
 
@@ -649,3 +649,52 @@ or competing blocks of equal height. Check block identities and finality
 evidence separately. The review always leaves fork status unmeasured and
 S1 unqualified. The test fixtures use generated ephemeral keys, artificial
 times and in-memory responses. No public network is sampled.
+
+## Comparing seven finalized archives (AWAI-4834)
+
+The [Kotoba reader](script/inga_lab/history.cljk) compares histories with
+different committed heights under a fixed v2 roster. This is separate from
+the health monitor. It can detect disagreement that a counter cannot.
+
+Call `inga-lab.history/compare-histories` with:
+
+1. Independently trusted `:chain-id`, empty `:genesis`, ordered `:witnesses`
+   and `:pubkeys` mapping seven IDs to distinct Ed25519 public keys (hex).
+   Quorum is five. Never take this context from an archive response.
+2. A synchronous `(read! witness path)` returning exactly one EDN response
+   string from the two documented archive GET endpoints. Bind each identity
+   to an independently authenticated route. Refuse redirects, non-200
+   status, stale responses and invalid encodings. Bound transport time and
+   bytes before buffering (8 MiB maximum). The lab implements an in-memory
+   transport only. No production connections or credential handling.
+3. Options with a required trusted `:max-height` work limit, optional
+   `:page-size` (1–128, default 32) and the previous successful `:pin`
+   after commissioning. Retain pins independently. Never reset one after
+   a failure or use a peer-supplied pin.
+
+The reader freezes all seven checkpoints before fetching pages. It calls
+`inga.paged-prefix` on each complete history, including the two descendants,
+tip QC and three-chain rule. Only after all seven verify does it compare
+committed block hashes at each shared boundary, including earlier pinned
+heights. A higher tip can legitimately differ. The comparison uses the
+committed block at each overlap. Each scan retains a page, bounded verifier
+state and the selected digests. Full replay costs linear time in history.
+
+Only `:consistent` returns a new pin. Keep evidence on `:conflict` and stop
+on `:rejected`, including missing data or a rollback. A clean comparison
+covers these snapshots. It does not establish physical independence, prove
+freshness, rule out hidden histories or qualify a 30-day window.
+
+From the separate v2 stage documented above, use the public fixture
+or generate a fresh one. The harness trusts its own synthetic context.
+It deliberately signs two branches with the same five lab keys outside
+the voting state machine. It tests detection conditional on the supplied
+evidence, not whether honest validators can produce those branches.
+
+```console
+shasum -a 256 -c evidence/awai-4834/SHA256SUMS
+classpath="src:script:$(printf '%s:' lib/*/src)"
+node engine/cli.js --classpath "$classpath" script/history_v2.cljk evidence/awai-4834/signed.edn
+node engine/cli.js --classpath "$classpath" script/history_v2.cljk > fresh.edn
+node engine/cli.js --classpath "$classpath" script/history_v2.cljk fresh.edn
+```
