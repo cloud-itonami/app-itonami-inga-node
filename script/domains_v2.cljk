@@ -1,0 +1,111 @@
+(ns domains-v2
+  "Offline only. No peers, persistence, real validator keys or stake."
+  (:require [inga-node.seams :as seams]
+            [inga-node.proof :as proof]
+            [inga.replica :as rep]
+            [inga.attest :as att]
+            [inga.consensus :as c]
+            [inga.wire :as wire]
+            ["node:crypto" :as crypto]
+            ["node:fs" :as fs]))
+
+(defn check [ok label] (when-not ok (throw (js/Error. label))))
+(defn read-json [path] (js->clj (js/JSON.parse (fs/readFileSync path "utf8"))))
+(def members ["w1" "w2" "w3" "w4"])
+(def source (read-json "evidence/awai-4816/run-1.json"))
+(def target (proof/decode (get-in source ["withdrawal" 0 "proof"])))
+(def height (:inga.block/height (:block target)))
+(def round (:inga.qc/view (:qc target)))
+;; Two candidate digests at one height. No claim about proposal admission.
+(def hashes (mapv seams/hash-fn [(:block target) (update (:block target) :inga.block/ts inc)]))
+(check (and (= (first hashes) (get-in source ["withdrawal" 0 "cert" "hash"]))
+            (= 2 (count (set hashes)))) "digest mismatch")
+
+(defn fixture []
+  (let [chain (str "offline-domains-" (crypto/randomUUID))
+        seeds (into {} (for [w members] [w (.toString (crypto/randomBytes 32) "hex")]))]
+    {"chain" chain
+     "keys" (into {} (for [[w seed] seeds] [w (seams/public-hex seed)]))
+     "signatures"
+     (into {} (for [[w seed] seeds]
+                [w (mapv (fn [[h v]]
+                           ((seams/sign-fn seed) (att/vote-payload chain v height h w)))
+                         [[(first hashes) round] [(second hashes) round]
+                          [(second hashes) (inc round)]])]))}))
+
+(def data (if-let [file (first *command-line-args*)] (read-json file) (fixture)))
+(def chain (get data "chain"))
+(def pubs (get data "keys"))
+(check (and (re-matches #"offline-domains-[0-9a-f-]{36}" chain)
+            (= (set members) (set (keys pubs))) (= 4 (count (set (vals pubs))))
+            (every? #(re-matches #"[a-f0-9]{64}" %) (vals pubs))) "fixture identity")
+(def verify (seams/verify-fn pubs))
+(defn fresh [w]
+  (rep/replica {:witness w :witnesses members :quorum 3 :chain-id chain
+                :hash-fn seams/hash-fn :verify-fn verify}))
+(defn vote [w i]
+  (let [h (nth hashes (min 1 i)) v (if (= 2 i) (inc round) round)
+        sig (get-in data ["signatures" w i])]
+    (check (verify w (att/vote-payload chain v height h w) sig) "vote verification")
+    {:type :vote :height height :view v :block-hash h :witness w :sig sig}))
+(defn fold [s msg] (first (rep/on-message s msg 1)))
+(defn peers [w] (remove #{w} members))
+(defn evidence-test [w]
+  (let [[a b later] (mapv #(vote w %) (range 3))
+        [x y] (peers w)
+        s (fold (fresh x) a)
+        receiver (fresh y)]
+    (doseq [control [a later (assoc b :sig (:sig a))]]
+      (check (empty? (rep/equivocators (fold s control))) "false accusation"))
+    (doseq [[p q] [[a b] [b a]]]
+      (let [[state out] (rep/on-message (fold (fresh x) p) q 2)
+            msg (:msg (first out))
+            [seen forwards] (rep/on-message receiver msg 3)
+            [again more] (rep/on-message seen msg 4)
+            bad (assoc-in msg [:evidence :inga.evidence/vote-b :inga.vote/sig] (:sig p))
+            [rejected leaked] (rep/on-message receiver bad 5)]
+        (check (and (= #{w} (rep/equivocators state) (rep/equivocators seen))
+                    (= 1 (count out) (count forwards)) (= :evidence (:type msg))
+                    (= seen again) (empty? more) (empty? leaked)
+                    (empty? (rep/equivocators rejected))
+                    (= 1 (get-in rejected [:dropped-evidence :did-not-verify])))
+               "evidence relay")))
+    w))
+
+;; Each recipient sees only votes for its candidate. A duplicate is
+;; delivered to both. Compare the actual replica QCs to set cardinality.
+(defn certify [side voters]
+  (let [msgs (mapv #(vote % side) voters)
+        state (reduce fold (fresh (first (peers (first voters)))) (conj msgs (first msgs)))
+        qc (get-in state [:qcs (nth hashes side)])]
+    (check (= (boolean qc) (>= (count (set voters)) 3)) "quorum")
+    (when qc
+      ;; Inga retains the first QC in this view even when a fourth vote arrives.
+      (check (and (= (set (take 3 voters)) (:inga.qc/witnesses qc))
+                  (= [height round (nth hashes side)]
+                     (mapv qc [:inga.qc/height :inga.qc/view :inga.qc/block-hash]))
+                  (nil? (att/verify-certificate qc chain 3 verify (wire/admits members)))
+                  (some? (att/verify-certificate qc (str chain "-other") 3 verify (wire/admits members))))
+             "certificate"))
+    (boolean qc)))
+
+(defn cases [fault]
+  (let [honest (vec (remove (set fault) members))]
+    (for [mask (range (bit-shift-left 1 (count honest)))]
+      (let [sides (mapv (fn [i] (into fault (keep-indexed
+                     (fn [j w] (when (= (= i 1) (bit-test mask j)) w)) honest))) [0 1])]
+        {"fault" fault "votes" sides "qc" (mapv certify [0 1] sides)}))))
+(defn suite [hosts]
+  (let [rows (vec (mapcat cases hosts))
+        both (count (filter #(= [true true] (get % "qc")) rows))
+        stops (mapv #(certify 0 (vec (remove (set %) members))) hosts)]
+    {"hosts" hosts "cases" rows "dual" both "remainingQuorum" stops}))
+(def results (mapv suite [[["w1"] ["w2"] ["w3"] ["w4"]] [["w1" "w2"] ["w3"] ["w4"]]]))
+(check (= [32 20] (mapv #(count (get % "cases")) results)) "coverage")
+(check (= [0 2] (mapv #(get % "dual") results)) "failure domains")
+(check (= [[true true true true] [false true true]] (mapv #(get % "remainingQuorum") results)) "omissions")
+(def output (assoc data "results" results "evidenceChecked" (mapv evidence-test members)
+                        "height" height "view" round "hashes" hashes))
+(if (seq *command-line-args*)
+  (do (check (= data output) "transcript mismatch") (println "Verified 52 vote splits, 7 omissions and 8 evidence orders"))
+  (println (js/JSON.stringify (clj->js output))))

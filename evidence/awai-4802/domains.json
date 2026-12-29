@@ -1,0 +1,1140 @@
+{
+  "chain": "offline-domains-b4c1f799-8857-4416-bcdd-ed49d5603469",
+  "keys": {
+    "w1": "38276d477319abfd128c31457c70f1f3533000e0a1bf6ca5995c3106581bb7fc",
+    "w2": "9392550dcc1d5a7aafd8788e40a099c29ef194a5bf9c379b4413c08b38777499",
+    "w3": "68db0b4d5f1b373ee5b15fc5007080880bfeb6d46ae0e3a81e57747fba641329",
+    "w4": "8052f7e80ac68524210ec2b734216344ec5ec4cf9207d91fe78bdec2a4bc1b5a"
+  },
+  "signatures": {
+    "w1": [
+      "UwY1yUOev7Fv+pLbc6QtwN4EbYHdVzzwh6E8uSr3RGqhvO1y8/sOJG7mYMom8W84NoO53n872xR9UEFyFghZDA==",
+      "3Zq83Lk+Mi12QZChQxak6a52xy5bF5zrUUV/pp0hXVxsNbgQrRFDHHyC5RcB6geOrIZMcmUTqZnBvoL4QiCSDA==",
+      "75FWiPErZWrz1tL+ETP5ojJidJNvCCRcj6h2x3iyUWQvUp1rHt5yxK52TM1wcTNk/Up/w58lsd1bPGy3SbxNDg=="
+    ],
+    "w2": [
+      "EK/r4JkH1AfjRYCuRx+XAak222tVR9GOzH9iRcAwKuzvG6nnaMU1KlzSkmECxCzpWn66TaWx+DLpWzdL+ftvAQ==",
+      "Xy4ejpfUEbyIFkDrCTAJ8RkW9x6fMiqz98ovngGRq+gCYzMK8gQeacew177auuiBicadh3BBND9scHqXHEgmAg==",
+      "Ry0eusjKZxzaZs1HL8OsTSjD4Fxqi8reP3o5ZC5+iPpk7nDao1cVdhAsLeLAF4qLtohMJKDQom5ddwp92Ty9Aw=="
+    ],
+    "w3": [
+      "4x7NLZ6a8yYvADfEzfu5y0O7DT8p3fRNaNOquaeGh5ty0CSleHWxcoN0gHWBmXYn6KdZ9RttM8/C5QCgu/gZAg==",
+      "wdbQNbMzl7OSXd82sRfg7Ervvwpquasb9DWXL/YJh0gtmvU4fx0Ppvuqv2om/Gnbn02RXc0/fFim0Sewnp5VBw==",
+      "HSuy63z0gdVtckPKCv+NP6/HaJ3moHqvmPhMcRYtbvjJP17JMoLmMXpemRitv3dlqN1geIqNfJ/oSV2LnVhNAg=="
+    ],
+    "w4": [
+      "VLTnzMMfXdlkMXVYfxl9R079m0oZUh5HZqTZGZ6lHXF/abNxqKeBUEAnaX9s635TEKFyeRmjp9wqs/p+HyZFCA==",
+      "glXrRP8xnDsx1/D8zXjx5X/bCLBQ5TwbUxt6vS6zOjolatD+UZPmPivkYeGPDACl0/eMr5rAhs93/Z2VO3BRAw==",
+      "J0cvRTLZPvsf6aYE71dpIinC5uy0o2hTa4CP+s1wP2mtGdaEN3K9m/QTm69Sd68CjXt3jsgv1baPIkJbOnv8AA=="
+    ]
+  },
+  "results": [
+    {
+      "hosts": [
+        [
+          "w1"
+        ],
+        [
+          "w2"
+        ],
+        [
+          "w3"
+        ],
+        [
+          "w4"
+        ]
+      ],
+      "cases": [
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            [
+              "w1"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w3",
+              "w4"
+            ],
+            [
+              "w1",
+              "w2"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2",
+              "w4"
+            ],
+            [
+              "w1",
+              "w3"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w4"
+            ],
+            [
+              "w1",
+              "w2",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2",
+              "w3"
+            ],
+            [
+              "w1",
+              "w4"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w3"
+            ],
+            [
+              "w1",
+              "w2",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2"
+            ],
+            [
+              "w1",
+              "w3",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w1"
+          ],
+          "votes": [
+            [
+              "w1"
+            ],
+            [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2",
+              "w1",
+              "w3",
+              "w4"
+            ],
+            [
+              "w2"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2",
+              "w3",
+              "w4"
+            ],
+            [
+              "w2",
+              "w1"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2",
+              "w1",
+              "w4"
+            ],
+            [
+              "w2",
+              "w3"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2",
+              "w4"
+            ],
+            [
+              "w2",
+              "w1",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2",
+              "w1",
+              "w3"
+            ],
+            [
+              "w2",
+              "w4"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2",
+              "w3"
+            ],
+            [
+              "w2",
+              "w1",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2",
+              "w1"
+            ],
+            [
+              "w2",
+              "w3",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w2"
+          ],
+          "votes": [
+            [
+              "w2"
+            ],
+            [
+              "w2",
+              "w1",
+              "w3",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1",
+              "w2",
+              "w4"
+            ],
+            [
+              "w3"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w2",
+              "w4"
+            ],
+            [
+              "w3",
+              "w1"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1",
+              "w4"
+            ],
+            [
+              "w3",
+              "w2"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w4"
+            ],
+            [
+              "w3",
+              "w1",
+              "w2"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1",
+              "w2"
+            ],
+            [
+              "w3",
+              "w4"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w2"
+            ],
+            [
+              "w3",
+              "w1",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1"
+            ],
+            [
+              "w3",
+              "w2",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3"
+            ],
+            [
+              "w3",
+              "w1",
+              "w2",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1",
+              "w2",
+              "w3"
+            ],
+            [
+              "w4"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w2",
+              "w3"
+            ],
+            [
+              "w4",
+              "w1"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1",
+              "w3"
+            ],
+            [
+              "w4",
+              "w2"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w3"
+            ],
+            [
+              "w4",
+              "w1",
+              "w2"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1",
+              "w2"
+            ],
+            [
+              "w4",
+              "w3"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w2"
+            ],
+            [
+              "w4",
+              "w1",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1"
+            ],
+            [
+              "w4",
+              "w2",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4"
+            ],
+            [
+              "w4",
+              "w1",
+              "w2",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        }
+      ],
+      "dual": 0,
+      "remainingQuorum": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "hosts": [
+        [
+          "w1",
+          "w2"
+        ],
+        [
+          "w3"
+        ],
+        [
+          "w4"
+        ]
+      ],
+      "cases": [
+        {
+          "fault": [
+            "w1",
+            "w2"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            [
+              "w1",
+              "w2"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w1",
+            "w2"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2",
+              "w4"
+            ],
+            [
+              "w1",
+              "w2",
+              "w3"
+            ]
+          ],
+          "qc": [
+            true,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w1",
+            "w2"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2",
+              "w3"
+            ],
+            [
+              "w1",
+              "w2",
+              "w4"
+            ]
+          ],
+          "qc": [
+            true,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w1",
+            "w2"
+          ],
+          "votes": [
+            [
+              "w1",
+              "w2"
+            ],
+            [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1",
+              "w2",
+              "w4"
+            ],
+            [
+              "w3"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w2",
+              "w4"
+            ],
+            [
+              "w3",
+              "w1"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1",
+              "w4"
+            ],
+            [
+              "w3",
+              "w2"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w4"
+            ],
+            [
+              "w3",
+              "w1",
+              "w2"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1",
+              "w2"
+            ],
+            [
+              "w3",
+              "w4"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w2"
+            ],
+            [
+              "w3",
+              "w1",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3",
+              "w1"
+            ],
+            [
+              "w3",
+              "w2",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w3"
+          ],
+          "votes": [
+            [
+              "w3"
+            ],
+            [
+              "w3",
+              "w1",
+              "w2",
+              "w4"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1",
+              "w2",
+              "w3"
+            ],
+            [
+              "w4"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w2",
+              "w3"
+            ],
+            [
+              "w4",
+              "w1"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1",
+              "w3"
+            ],
+            [
+              "w4",
+              "w2"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w3"
+            ],
+            [
+              "w4",
+              "w1",
+              "w2"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1",
+              "w2"
+            ],
+            [
+              "w4",
+              "w3"
+            ]
+          ],
+          "qc": [
+            true,
+            false
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w2"
+            ],
+            [
+              "w4",
+              "w1",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4",
+              "w1"
+            ],
+            [
+              "w4",
+              "w2",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        },
+        {
+          "fault": [
+            "w4"
+          ],
+          "votes": [
+            [
+              "w4"
+            ],
+            [
+              "w4",
+              "w1",
+              "w2",
+              "w3"
+            ]
+          ],
+          "qc": [
+            false,
+            true
+          ]
+        }
+      ],
+      "dual": 2,
+      "remainingQuorum": [
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "evidenceChecked": [
+    "w1",
+    "w2",
+    "w3",
+    "w4"
+  ],
+  "height": 14,
+  "view": 16,
+  "hashes": [
+    "221756ad9d393b61e686977e2b6633943e5af71a165a8778d6a3e764f07b1de0",
+    "c80d74daf0707f9a1624e24d50634e0530cbeb3167b10f807e9525b20cd10404"
+  ]
+}
