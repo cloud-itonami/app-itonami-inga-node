@@ -581,3 +581,71 @@ These counts are conditional assignments, not probabilities. The test stops
 at vote collection and evidence handling. It exercises neither proposal
 admission nor the multi-block commit rule. There were no physical hosts,
 live proposals, slashing, FROST shares or ledger writes in this test.
+
+## External minute observations (AWAI-4162, AWAI-145 S1-4)
+
+[Observer module](script/observe-v2.mts) · [Offline checks](script/observe-v2.test.mts)
+
+This is a library for the independent operator. It neither deploys an agent
+nor starts a validator. Run the fixture tests from the checkout with Node 24:
+
+```console
+node --test script/observe-v2.test.mts
+```
+
+### Operator contract
+
+* The operator fixes the chain ID, genesis ID, seven distinct witness names
+  in order and the observer's Ed25519 public key outside the log. Use a new
+  directory for a new scope. The approved inventory must independently bind
+  each authenticated route to its witness and genesis. The health endpoint
+  cannot establish those bindings or physical independence.
+* Schedule one call to `observe(dir,policy,previous,read,sign)` near the
+  start of each UTC minute from an external clock-synchronized process.
+  Use one writer and a private local directory on a filesystem supporting
+  atomic hard links and fsync. Supply a transport function
+  `read(witness,abortSignal)` returning the parsed JSON from the approved
+  witness's GET /health. Require authenticated origins, no redirects or
+  cached responses, a bounded response size and cancellation. The library
+  accepts no arbitrary destination. The signer callback passes exact bytes
+  to the approved keystore and returns raw signature bytes. Never put key
+  material in the policy or log.
+* Start with null only at commissioning. Independently retain each returned
+  {slot,digest} in an append-only external store. Resume with its last pin.
+  A crash after local publication and before pinning requires independent
+  reconciliation. Never overwrite the slot, backdate a sample or silently
+  start a new history. Keep records, roster and pins through the full
+  30-day window and review, with no automated expiry. Permanent retention
+  policy, operator assignment and external activation remain open.
+* Run `review(dir,policy,firstPin,lastPin)` against independently selected
+  window endpoints. Reject an absent expected end pin before review.
+  The last pin must match the intended end minute. Reading a shorter
+  historical window does not detect a missing suffix outside that window.
+  The writer prevents local name replacement. Only external pins guard
+  against deletion or rollback by an actor with filesystem access.
+
+### Record and failure semantics
+
+Each file is UTF-8 JSON.stringify([body,signatureHex]) without whitespace.
+The observer signs UTF-8 JSON.stringify(body). Body fields in order are
+the tag inga.external.health.v1, scope digest, Unix minute, collection
+start and end in Unix milliseconds, previous file digest (null at origin)
+and seven rows [witness,committedHeight,equivocations]. Digests are
+lowercase SHA-256 hex over the exact file bytes or, for scope, UTF-8
+JSON.stringify([tag,chain,genesis,witnesses,observerSpkiDerHex]).
+
+Reads run concurrently with a ten-second timeout. Failed or misidentified
+reads produce [witness,null,null]. An incomplete collection, wrong signature,
+missing minute, interval over 75 seconds between starts, collection over
+15 seconds or crossing a minute, height regression, reported equivocation
+or unchanged height observed for at least ten minutes prevents a clean
+review. These timing tolerances are implementation choices. Elapsed time
+excludes the first and last collection durations. The largest review
+window allows one additional minute for sampling jitter.
+
+A passing short replay says nothing about 30 days. Even full temporal
+coverage cannot rule out stalls between samples, false health reports
+or competing blocks of equal height. Check block identities and finality
+evidence separately. The review always leaves fork status unmeasured and
+S1 unqualified. The test fixtures use generated ephemeral keys, artificial
+times and in-memory responses. No public network is sampled.
