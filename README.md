@@ -540,3 +540,44 @@ and crash are observations. A single QC alone cannot prove three-chain
 finality. No malicious witness or physical link failure was exercised.
 One staging failure and three management timeouts preceded witness launch
 on other attempts. No availability rate is inferred.
+
+## Signed vote and failure-domain replay (AWAI-4802, 2026-12-29)
+
+Use the v2 staging instructions above. From the fresh stage, offline:
+
+```console
+shasum -a 256 -c evidence/awai-4802/SHA256SUMS
+node engine/cli.js --classpath "src:$(printf '%s:' lib/*/src)" script/domains_v2.cljk evidence/awai-4802/domains.json
+node engine/cli.js --classpath "src:$(printf '%s:' lib/*/src)" script/domains_v2.cljk > repeat.json
+node engine/cli.js --classpath "src:$(printf '%s:' lib/*/src)" script/domains_v2.cljk repeat.json
+```
+
+This small offline test calls the pinned Inga replica message handler.
+It generates four disposable Ed25519 keys in memory. The transcript contains
+only public keys, signatures and results. Hash 0 is the height-14 withdrawal
+block from AWAI-4816. Hash 1 changes its timestamp by one. The signatures
+for each key cover hashes 0 and 1 in view 16, then hash 1 in view 17, under
+a new lab chain ID. The same signed inputs are reused across mutually
+exclusive cases. Only the scenario's selected votes reach each fresh state.
+
+For each layout and each choice of one faulty host, all keys on that host
+vote both ways. Each remaining key votes exactly once for either hash.
+Two independent collectors receive the corresponding vote lists plus one
+duplicate each. The first three distinct voters form the QC. Every QC
+is verified with the roster and rejected against a different chain ID.
+
+| Keys per host | Assignments | Two QCs | Single-host omissions still reaching quorum |
+| --- | ---: | ---: | ---: |
+| 1+1+1+1 | 4 × 8 | 0 | 4/4 |
+| 2+1+1 | 4 + 2 × 8 | 2 | 2/3 |
+
+Both dual outcomes require w1 and w2 on the faulty host. Separate tests
+give one collector both votes in each order for each key. Each observation
+causes a signed evidence pair to be relayed once, verified by a second
+replica and deduplicated. Repeated votes, different views and invalid
+signatures produce no accusation. A modified evidence pair is rejected.
+
+These counts are conditional assignments, not probabilities. The test stops
+at vote collection and evidence handling. It exercises neither proposal
+admission nor the multi-block commit rule. There were no physical hosts,
+live proposals, slashing, FROST shares or ledger writes in this test.
