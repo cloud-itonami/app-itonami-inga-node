@@ -484,3 +484,59 @@ the pointer; an already sent immutable PUT may still finish remotely.
 This is a bounded lifecycle integration, not scalable reservation finality.
 The deployed `inga-reservation-20260911-v1` chain already exceeds the bound;
 turning this option on does not make that chain reservation-qualified.
+
+## Isolated v2 recovery experiment (AWAI-4816, 2026-12-29)
+
+One disposable chain on one host, four independent kbb processes, four new
+Ed25519 identities, quorum three. Keep the default v1 installation and its
+state separate. The v2 hash path uses the pinned consensus serializer. Do
+not connect this lab to a deployed chain or reuse identities.
+
+Use Node 24+ with TypeScript support, git, tar and local checkouts of
+[kotoba](https://github.com/kotoba-lang/kotoba) and
+[org-babashka-nbb](https://github.com/kotoba-lang/org-babashka-nbb)
+containing the exact commits in script/stage-v2.mts. Prepare a clean
+dependency directory and a new staging directory outside the checkout.
+
+```console
+pnpm --dir "$DEPS" add --ignore-scripts ws@8.21.3 import-meta-resolve@4.2.0
+node script/stage-v2.mts "$KOTOBA" "$KBB" "$STAGE" "$DEPS/node_modules"
+cd "$STAGE"
+shasum -a 256 -c evidence/awai-4816/SHA256SUMS
+node script/entries-v2.mts
+node engine/cli.js --classpath "src:$(printf '%s:' lib/*/src)" script/check_v2.cljk evidence/awai-4816/run-1.json
+```
+
+To repeat, transfer only the staged directory into a disposable sandbox
+with external networking disabled. Run from that directory with loopback
+available. Heights, retries, keys, chain IDs and hashes vary.
+
+```console
+node script/rejoin-v2.mts > fresh.json
+node engine/cli.js --classpath "src:$(printf '%s:' lib/*/src)" script/check_v2.cljk fresh.json
+```
+
+The [Yataverse input](https://github.com/network-awai/app-itonami-yataverse/blob/5233d49f31b260c13825d6609d8c4da98c142132/examples/executive-ontology/quorum/evidence-dkg4.json)
+supplies two earlier FROST signatures scoped to 31337. Each raw CIDv1
+addresses SHA-256 over UTF-8 JSON.stringify([publicKey,message,signature])
+in fixture order. Run 1 used precomputed digests. Signature checking,
+the altered epoch test, the serializer compatibility guard and packaging
+were checked offline afterwards. Fresh runs verify inputs before launch.
+Witnesses order the CIDs and sign their own votes. This does not repeat
+DKG, give the group authority on Inga or write to a public L1.
+
+Trace rows list committed height, record count, inbound and outbound
+peer counts in w1–w4 order. After publication at 8, TCP proxies closed
+8 cross-group connections (w1,w2 | w3,w4) and rejected 22 retries.
+Following 800 ms settling, w1 accepted one withdrawal. Samples before
+submission and 5 seconds later showed height 10 and one record everywhere.
+After healing without client resubmission, all four returned the same
+withdrawal at 14. After SIGKILL and restart of w1 with its own disk,
+the head persisted and all four committed heights advanced.
+
+Eight readbacks cover two blocks. Verify the roster-relative QC signatures,
+block hash, record inclusion and chain binding. The roster, partition trace
+and crash are observations. A single QC alone cannot prove three-chain
+finality. No malicious witness or physical link failure was exercised.
+One staging failure and three management timeouts preceded witness launch
+on other attempts. No availability rate is inferred.
